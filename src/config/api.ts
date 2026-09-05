@@ -1,23 +1,23 @@
 /**
  * API configuration for the ShieldAI backend.
  *
- * The backend URL is derived automatically from the Expo Metro bundler host so
- * you never have to update this file when your Wi-Fi IP changes.
+ * The backend is permanently deployed on Render.com.
+ * FALLBACK_IP points to the permanent cloud URL — no tunnel required.
  *
  * How it works:
  *  - In LAN mode  (`expo start`)         → Constants.expoConfig.hostUri is
  *    "192.168.x.x:8081". We strip the port and attach :3000.
- *  - In Tunnel mode (`expo start --tunnel`) → hostUri is an ngrok URL. The LAN
- *    IP cannot be derived from it, so we fall back to FALLBACK_IP below and
- *    you also need to expose the backend via a separate tunnel (see README note).
- *  - In production builds                 → hostUri is null. Falls back to
- *    FALLBACK_IP (hardcoded last-known address, only used for prod if ever).
+ *  - In Tunnel / production builds       → hostUri is null. Falls back to
+ *    FALLBACK_IP (permanent Render.com deployment).
  */
 
 import Constants from 'expo-constants';
 
-/** Only used when auto-detection fails (tunnel mode or prod build). */
-const FALLBACK_IP = 'https://nick-snap-pixels-behaviour.trycloudflare.com';
+/**
+ * Permanent backend URL — deployed on Render.com.
+ * This never changes, so the APK never needs to be rebuilt due to URL changes.
+ */
+const FALLBACK_IP = 'https://shieldai-backend-22l6.onrender.com';
 
 
 const BACKEND_PORT = 3000;
