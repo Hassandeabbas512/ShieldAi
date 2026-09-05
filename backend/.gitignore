@@ -1,0 +1,13 @@
+# Backend-specific ignores
+
+# Environment secrets
+.env
+
+# Dependencies
+node_modules/
+
+# Large Tesseract training data binary (downloaded at runtime on the server)
+eng.traineddata
+
+# Expo cache
+.expo/

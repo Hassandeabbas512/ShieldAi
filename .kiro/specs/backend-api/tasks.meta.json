@@ -1,0 +1,673 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Initialise `backend/` with `package.json`, install runtime dependencies (`express`, `express-rate-limit`, `cors`, `helmet`, `multer`, `axios`, `uuid`, `@aws-sdk/client-bedrock-runtime`), and dev dependencies (`jest`, `supertest`, `fast-check`, `nock`)": [
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787337210768
+      },
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787337236935
+      },
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787338459108
+      }
+    ],
+    "1.2 Create `src/config/env.js` that reads and exports all environment variables with defaults and fails fast if required variables are missing when `BEDROCK_MOCK !== 'true'`": [
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787337211198
+      },
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787337258344
+      },
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787338466237
+      }
+    ],
+    "1.3 Create `src/errors/AppError.js` defining `AppError`, `BedrockParseError`, and `ValidationError` classes as specified in the design": [
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787337211801
+      },
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787337266955
+      },
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787338473601
+      }
+    ],
+    "2.1 Create `src/middleware/security.js` that configures CORS (origins from `CORS_ORIGINS`) and sets `X-Content-Type-Options: nosniff` and `X-Frame-Options: DENY` on every response": [
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787337211969
+      },
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787338485782
+      },
+      {
+        "executionId": "576e336b-bb1d-4794-82f0-81ef94dbe869",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787342258151
+      }
+    ],
+    "2.2 Write property test for CORS origin enforcement (Property 18)": [
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787337212130
+      },
+      {
+        "executionId": "15aae1dd-73ca-46a5-8b13-85461bdf51e0",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787339561280
+      },
+      {
+        "executionId": "15aae1dd-73ca-46a5-8b13-85461bdf51e0",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787339924994
+      }
+    ],
+    "2.3 Create `src/middleware/rateLimiter.js` using `express-rate-limit` with a 30-request / 15-minute window; include `X-RateLimit-*` standard headers (draft-7); set `legacyHeaders: false`; return the structured 429 error body from the design": [
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787337212273
+      },
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787338494066
+      },
+      {
+        "executionId": "576e336b-bb1d-4794-82f0-81ef94dbe869",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787342260889
+      }
+    ],
+    "2.4 Create `src/middleware/errorHandler.js` implementing the full error middleware chain from the design: `AppError` → structured JSON; `MulterError LIMIT_FILE_SIZE` → 413; all others → 500 (log to console, no stack trace in body)": [
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787337212403
+      },
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787338501133
+      },
+      {
+        "executionId": "576e336b-bb1d-4794-82f0-81ef94dbe869",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787342263467
+      }
+    ],
+    "2.5 Write property tests for error handler (Properties 13 and 14)": [
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787337212506
+      },
+      {
+        "executionId": "15aae1dd-73ca-46a5-8b13-85461bdf51e0",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787339562146
+      },
+      {
+        "executionId": "15aae1dd-73ca-46a5-8b13-85461bdf51e0",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787339925210
+      }
+    ],
+    "3.1 Create `src/utils/validators.js` with helper functions: `validateText(text)` (non-empty, ≤ 10 000 chars), `validateUrl(url)` (well-formed HTTP/HTTPS), `validateFilePresent(file)` — each throws `ValidationError` on failure": [
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787337212609
+      },
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787338516866
+      },
+      {
+        "executionId": "576e336b-bb1d-4794-82f0-81ef94dbe869",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787342265720
+      }
+    ],
+    "3.2 Create `src/utils/multerConfig.js` exporting two multer instances (`imageUpload`, `audioUpload`) with memory storage, per-type MIME filters, and file-size limits (10 MB image, 25 MB audio); reject disallowed MIME types with HTTP 415 before buffering": [
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787337212723
+      },
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787338532940
+      },
+      {
+        "executionId": "576e336b-bb1d-4794-82f0-81ef94dbe869",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787342266712
+      }
+    ],
+    "3.3 Write property tests for multer MIME validation (Properties 3 and 4)": [
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787337212828
+      },
+      {
+        "executionId": "15aae1dd-73ca-46a5-8b13-85461bdf51e0",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787339563163
+      },
+      {
+        "executionId": "15aae1dd-73ca-46a5-8b13-85461bdf51e0",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787339926350
+      }
+    ],
+    "3.4 Create `src/utils/analysisResult.js` exporting `buildAnalysisResult(partial, inputType)` that assigns a UUID v4 `id`, ISO 8601 `timestamp`, and `inputType`, then passes through all Bedrock-provided fields": [
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787337213037
+      },
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787338540331
+      },
+      {
+        "executionId": "576e336b-bb1d-4794-82f0-81ef94dbe869",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787342356828
+      }
+    ],
+    "3.5 Write property tests for `analysisResult.js` (Properties 10 and 11)": [
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787337213145
+      },
+      {
+        "executionId": "15aae1dd-73ca-46a5-8b13-85461bdf51e0",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787339564219
+      },
+      {
+        "executionId": "15aae1dd-73ca-46a5-8b13-85461bdf51e0",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787339927554
+      }
+    ],
+    "4. Checkpoint — Ensure all unit tests for middleware and utilities pass": [
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787337213240
+      },
+      {
+        "executionId": "15aae1dd-73ca-46a5-8b13-85461bdf51e0",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787340081851
+      },
+      {
+        "executionId": "15aae1dd-73ca-46a5-8b13-85461bdf51e0",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787340332129
+      }
+    ],
+    "5.1 Create `src/services/ocrService.js` implementing the `extractText(fileBuffer, mimeType): Promise<string>` interface; v1 returns a static placeholder string; export as a named function": [
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787337213337
+      },
+      {
+        "executionId": "15aae1dd-73ca-46a5-8b13-85461bdf51e0",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787339566397
+      },
+      {
+        "executionId": "15aae1dd-73ca-46a5-8b13-85461bdf51e0",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787339929002
+      }
+    ],
+    "5.2 Create `src/services/sttService.js` implementing the `transcribe(fileBuffer, mimeType): Promise<string>` interface; v1 returns a static placeholder transcript; export as a named function": [
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787337213471
+      },
+      {
+        "executionId": "15aae1dd-73ca-46a5-8b13-85461bdf51e0",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787339942522
+      },
+      {
+        "executionId": "15aae1dd-73ca-46a5-8b13-85461bdf51e0",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787340053530
+      }
+    ],
+    "5.3 Create `src/services/urlInspector.js` implementing the `inspect(url): Promise<URLContext>` interface using `axios` with `maxRedirects: 5`, `timeout: 10000`, and `responseType: 'text'`; strip HTML tags, collapse whitespace, and truncate body text to 2 000 characters; return `fetchFailed: true` on any network or timeout error": [
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787337213613
+      },
+      {
+        "executionId": "15aae1dd-73ca-46a5-8b13-85461bdf51e0",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787339943866
+      },
+      {
+        "executionId": "15aae1dd-73ca-46a5-8b13-85461bdf51e0",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787340055415
+      }
+    ],
+    "5.4 Write property test for URL Inspector body truncation (Property 7)": [
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787337213740
+      },
+      {
+        "executionId": "15aae1dd-73ca-46a5-8b13-85461bdf51e0",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787340079234
+      },
+      {
+        "executionId": "7354705d-883e-4099-880e-bec02a72a4ee",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787341771835
+      }
+    ],
+    "5.5 Create `src/services/bedrockService.js` with the `analyze(inputType, extractedContent): Promise<AnalysisResult>` interface; when `BEDROCK_MOCK === 'true'` return the deterministic mock result immediately; otherwise initialise `BedrockRuntimeClient` from env vars, invoke `InvokeModelCommand` with the structured Claude prompt, parse JSON response, validate all required fields are present, clamp `confidenceScore` to [0, 100], and throw `BedrockParseError` on parse or schema failure": [
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787337213868
+      },
+      {
+        "executionId": "15aae1dd-73ca-46a5-8b13-85461bdf51e0",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787340080647
+      },
+      {
+        "executionId": "15aae1dd-73ca-46a5-8b13-85461bdf51e0",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787340332772
+      }
+    ],
+    "5.6 Write property tests for `bedrockService.js` (Properties 8 and 9)": [
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787337214026
+      },
+      {
+        "executionId": "806fd75c-d996-453b-989c-edbdf3cb356f",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787340610066
+      },
+      {
+        "executionId": "7354705d-883e-4099-880e-bec02a72a4ee",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787341773700
+      }
+    ],
+    "6. Checkpoint — Ensure all service unit tests pass": [
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787337214187
+      },
+      {
+        "executionId": "8fa86d25-bf5d-4ac8-a5d3-5e233cdc56a7",
+        "chatSessionId": "sess_249a087a-ef42-42e7-8455-dcf858c91835",
+        "timestamp": 1788242466478
+      },
+      {
+        "executionId": "8fa86d25-bf5d-4ac8-a5d3-5e233cdc56a7",
+        "chatSessionId": "sess_249a087a-ef42-42e7-8455-dcf858c91835",
+        "timestamp": 1788243213605
+      }
+    ],
+    "7.1 Create `src/controllers/textController.js`: validate `req.body.text` with `validateText`, call `bedrockService.analyze('text', text)`, build `AnalysisResult` via `buildAnalysisResult`, return HTTP 200 JSON": [
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787337214380
+      },
+      {
+        "executionId": "806fd75c-d996-453b-989c-edbdf3cb356f",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787340610199
+      },
+      {
+        "executionId": "7354705d-883e-4099-880e-bec02a72a4ee",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787341774347
+      }
+    ],
+    "7.2 Write property tests for text controller (Properties 1 and 2)": [
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787337214505
+      },
+      {
+        "executionId": "576e336b-bb1d-4794-82f0-81ef94dbe869",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787342426184
+      }
+    ],
+    "7.3 Create `src/controllers/imageController.js`: assert `req.file` is present (else `ValidationError` 400), call `ocrService.extractText`, reject empty OCR result with HTTP 422, call `bedrockService.analyze('image', extractedText)`, build and return `AnalysisResult`": [
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787337214621
+      },
+      {
+        "executionId": "806fd75c-d996-453b-989c-edbdf3cb356f",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787340621509
+      },
+      {
+        "executionId": "7354705d-883e-4099-880e-bec02a72a4ee",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787341775950
+      }
+    ],
+    "7.4 Create `src/controllers/audioController.js`: assert `req.file` is present (else `ValidationError` 400), call `sttService.transcribe`, reject empty transcript with HTTP 422, call `bedrockService.analyze('audio', transcript)`, build and return `AnalysisResult`": [
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787337214742
+      },
+      {
+        "executionId": "806fd75c-d996-453b-989c-edbdf3cb356f",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787340628014
+      },
+      {
+        "executionId": "7354705d-883e-4099-880e-bec02a72a4ee",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787341777197
+      }
+    ],
+    "7.5 Create `src/controllers/urlController.js`: validate `req.body.url` with `validateUrl`, call `urlInspector.inspect`, assemble context string from `URLContext` fields, call `bedrockService.analyze('url', context)`, build and return `AnalysisResult`": [
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787337214871
+      },
+      {
+        "executionId": "7354705d-883e-4099-880e-bec02a72a4ee",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787341819408
+      },
+      {
+        "executionId": "576e336b-bb1d-4794-82f0-81ef94dbe869",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787342358593
+      }
+    ],
+    "7.6 Write property tests for URL controller (Properties 5 and 6)": [
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787337215010
+      },
+      {
+        "executionId": "576e336b-bb1d-4794-82f0-81ef94dbe869",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787342427663
+      }
+    ],
+    "7.7 Create `src/routes/analyze.js` wiring `imageUpload` and `audioUpload` multer middleware to the image and audio routes, mounting all four controllers, and applying the rate limiter to the router": [
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787337215138
+      },
+      {
+        "executionId": "576e336b-bb1d-4794-82f0-81ef94dbe869",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787342431701
+      }
+    ],
+    "7.8 Create `src/routes/health.js` for `GET /health`: return `{ status: 'ok', uptime: process.uptime() }`; when `BEDROCK_MOCK !== 'true'` include a `bedrockReachable` boolean from a 5-second Bedrock connectivity check": [
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787337215323
+      },
+      {
+        "executionId": "576e336b-bb1d-4794-82f0-81ef94dbe869",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787342433980
+      }
+    ],
+    "8.1 Create `src/app.js` as an Express app factory: apply middleware in the order specified in the design (`express.json()` → security → rate limiter on `/analyze` → routes → 404 catch-all → global error middleware); export the app instance (no `listen` call)": [
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787337215425
+      },
+      {
+        "executionId": "8fa86d25-bf5d-4ac8-a5d3-5e233cdc56a7",
+        "chatSessionId": "sess_249a087a-ef42-42e7-8455-dcf858c91835",
+        "timestamp": 1788242467459
+      },
+      {
+        "executionId": "8fa86d25-bf5d-4ac8-a5d3-5e233cdc56a7",
+        "chatSessionId": "sess_249a087a-ef42-42e7-8455-dcf858c91835",
+        "timestamp": 1788243215267
+      }
+    ],
+    "8.2 Create `src/server.js` that imports the app factory, calls `app.listen(PORT)`, and logs the port on startup": [
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787337215555
+      },
+      {
+        "executionId": "8fa86d25-bf5d-4ac8-a5d3-5e233cdc56a7",
+        "chatSessionId": "sess_249a087a-ef42-42e7-8455-dcf858c91835",
+        "timestamp": 1788243240329
+      },
+      {
+        "executionId": "8fa86d25-bf5d-4ac8-a5d3-5e233cdc56a7",
+        "chatSessionId": "sess_249a087a-ef42-42e7-8455-dcf858c91835",
+        "timestamp": 1788243304955
+      }
+    ],
+    "9. Checkpoint — Ensure all unit tests pass with assembled app": [
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787337215733
+      },
+      {
+        "executionId": "8fa86d25-bf5d-4ac8-a5d3-5e233cdc56a7",
+        "chatSessionId": "sess_249a087a-ef42-42e7-8455-dcf858c91835",
+        "timestamp": 1788244955684
+      },
+      {
+        "executionId": "8fa86d25-bf5d-4ac8-a5d3-5e233cdc56a7",
+        "chatSessionId": "sess_249a087a-ef42-42e7-8455-dcf858c91835",
+        "timestamp": 1788245058985
+      }
+    ],
+    "10.1 Create `tests/integration/headers.property.test.js` testing Properties 12 and 17": [
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787337215881
+      },
+      {
+        "executionId": "8fa86d25-bf5d-4ac8-a5d3-5e233cdc56a7",
+        "chatSessionId": "sess_249a087a-ef42-42e7-8455-dcf858c91835",
+        "timestamp": 1788243318351
+      },
+      {
+        "executionId": "8fa86d25-bf5d-4ac8-a5d3-5e233cdc56a7",
+        "chatSessionId": "sess_249a087a-ef42-42e7-8455-dcf858c91835",
+        "timestamp": 1788244941863
+      }
+    ],
+    "10.2 Create `tests/integration/routing.property.test.js` testing Property 15": [
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787337216064
+      },
+      {
+        "executionId": "8fa86d25-bf5d-4ac8-a5d3-5e233cdc56a7",
+        "chatSessionId": "sess_249a087a-ef42-42e7-8455-dcf858c91835",
+        "timestamp": 1788243318792
+      },
+      {
+        "executionId": "8fa86d25-bf5d-4ac8-a5d3-5e233cdc56a7",
+        "chatSessionId": "sess_249a087a-ef42-42e7-8455-dcf858c91835",
+        "timestamp": 1788244942485
+      }
+    ],
+    "10.3 Create `tests/integration/rateLimiter.property.test.js` testing Property 16": [
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787337216207
+      },
+      {
+        "executionId": "8fa86d25-bf5d-4ac8-a5d3-5e233cdc56a7",
+        "chatSessionId": "sess_249a087a-ef42-42e7-8455-dcf858c91835",
+        "timestamp": 1788243319566
+      },
+      {
+        "executionId": "8fa86d25-bf5d-4ac8-a5d3-5e233cdc56a7",
+        "chatSessionId": "sess_249a087a-ef42-42e7-8455-dcf858c91835",
+        "timestamp": 1788244943088
+      }
+    ],
+    "10.4 Create `tests/integration/pipelines.test.js` with example-based integration tests:": [
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787337216329
+      },
+      {
+        "executionId": "8fa86d25-bf5d-4ac8-a5d3-5e233cdc56a7",
+        "chatSessionId": "sess_249a087a-ef42-42e7-8455-dcf858c91835",
+        "timestamp": 1788243322137
+      },
+      {
+        "executionId": "8fa86d25-bf5d-4ac8-a5d3-5e233cdc56a7",
+        "chatSessionId": "sess_249a087a-ef42-42e7-8455-dcf858c91835",
+        "timestamp": 1788244943885
+      }
+    ],
+    "10.5 Create `tests/integration/urlInspector.integration.test.js` using `nock` to intercept HTTP calls:": [
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787337216473
+      },
+      {
+        "executionId": "8fa86d25-bf5d-4ac8-a5d3-5e233cdc56a7",
+        "chatSessionId": "sess_249a087a-ef42-42e7-8455-dcf858c91835",
+        "timestamp": 1788243322636
+      },
+      {
+        "executionId": "8fa86d25-bf5d-4ac8-a5d3-5e233cdc56a7",
+        "chatSessionId": "sess_249a087a-ef42-42e7-8455-dcf858c91835",
+        "timestamp": 1788244944898
+      }
+    ],
+    "11. Final checkpoint — Ensure all tests pass": [
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787337216604
+      },
+      {
+        "executionId": "8fa86d25-bf5d-4ac8-a5d3-5e233cdc56a7",
+        "chatSessionId": "sess_249a087a-ef42-42e7-8455-dcf858c91835",
+        "timestamp": 1788245064958
+      },
+      {
+        "executionId": "8fa86d25-bf5d-4ac8-a5d3-5e233cdc56a7",
+        "chatSessionId": "sess_249a087a-ef42-42e7-8455-dcf858c91835",
+        "timestamp": 1788247426375
+      }
+    ],
+    "1. Scaffold project structure, package configuration, and environment setup": [
+      {
+        "executionId": "36a25eab-9163-415b-8d74-44dcb8bf6344",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787338473692
+      }
+    ],
+    "5. Implement service layer": [
+      {
+        "executionId": "7354705d-883e-4099-880e-bec02a72a4ee",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787341773817
+      }
+    ],
+    "2. Implement middleware layer": [
+      {
+        "executionId": "576e336b-bb1d-4794-82f0-81ef94dbe869",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787342263547
+      }
+    ],
+    "3. Implement utility modules": [
+      {
+        "executionId": "576e336b-bb1d-4794-82f0-81ef94dbe869",
+        "chatSessionId": "sess_a6388750-3ea1-409c-99a1-acde4c63c7d2",
+        "timestamp": 1787342357339
+      }
+    ],
+    "8. Assemble Express app and entry point": [
+      {
+        "executionId": "8fa86d25-bf5d-4ac8-a5d3-5e233cdc56a7",
+        "chatSessionId": "sess_249a087a-ef42-42e7-8455-dcf858c91835",
+        "timestamp": 1788243305111
+      }
+    ],
+    "10. Write integration tests": [
+      {
+        "executionId": "8fa86d25-bf5d-4ac8-a5d3-5e233cdc56a7",
+        "chatSessionId": "sess_249a087a-ef42-42e7-8455-dcf858c91835",
+        "timestamp": 1788244945056
+      }
+    ]
+  }
+}
