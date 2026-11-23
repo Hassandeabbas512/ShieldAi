@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 
 /**
  * Bedrock Service — central module for all Amazon Bedrock (Claude) interactions.
@@ -15,6 +15,7 @@
 
 const { BedrockRuntimeClient, InvokeModelCommand } = require('@aws-sdk/client-bedrock-runtime');
 const { BedrockParseError, AppError } = require('../errors/AppError');
+const mlService = require('./mlService');
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -127,7 +128,7 @@ Rules:
  * @param {string} extractedContent
  * @returns {string}
  */
-function buildUserMessage(inputType, extractedContent) {
+function buildUserMessage(inputType, extractedContent, mlHint = null) {
   const channelLabels = {
     text: 'SMS / Email / Direct Message (text)',
     image: 'Screenshot (text extracted via OCR)',
@@ -137,9 +138,10 @@ function buildUserMessage(inputType, extractedContent) {
 
   const label = channelLabels[inputType] || `Unknown channel (${inputType})`;
 
+  const _mlHintBlock = mlHint ? `\n\nML Pre-classifier hint (use as a starting signal, not a definitive answer):\n- Predicted attack type: ${mlHint.label}\n- Classifier confidence: ${(mlHint.confidence * 100).toFixed(1)}%\n- Is threat: ${mlHint.is_threat}` : '';
   return `Analyze the following communication for cybersecurity threats.
 
-Input channel: ${label}
+Input channel: ${label}${_mlHintBlock}
 
 Content:
 ${extractedContent}`;
@@ -277,10 +279,45 @@ async function analyze(inputType, extractedContent) {
   }
 
   // -------------------------------------------------------------------------
-  // Live mode — invoke Claude via the Bedrock SDK
+  // Layer 1: ML pre-classifier (fast path)
+  // Call the fine-tuned XLM-RoBERTa model first. If confidence >= threshold,
+  // return the result immediately without calling Claude (saves cost + latency).
+  // If the ML service is unavailable, fall through to Claude gracefully.
+  // -------------------------------------------------------------------------
+  const mlHint = await mlService.classify(extractedContent, inputType);
+
+  if (mlHint && mlHint.fast_path) {
+    // High-confidence ML prediction — build a result from the classifier output
+    const attackTypeMap = {
+      legitimate:      'No threat detected',
+      phishing:        'Phishing',
+      smishing:        'Smishing (SMS Phishing)',
+      vishing:         'Vishing (Voice Phishing)',
+      bec:             'Business Email Compromise (BEC)',
+      easypaisa_fraud: 'Mobile Wallet Fraud (Easypaisa/JazzCash)',
+      investment_scam: 'Investment / Crypto Scam',
+      impersonation:   'Impersonation (Government/Bank)',
+      job_scam:        'Job Offer Scam',
+    };
+    const isLegitimate = mlHint.label === 'legitimate';
+    return {
+      threatLevel:    isLegitimate ? 'low' : (mlHint.confidence >= 0.92 ? 'high' : 'medium'),
+      confidenceScore: Math.round(mlHint.confidence * 100),
+      attackType:     attackTypeMap[mlHint.label] || mlHint.label,
+      techniques:     [{ name: 'ML Classifier', description: 'Detected by fine-tuned XLM-RoBERTa (Layer 1) with high confidence.' }],
+      explanation:    isLegitimate ? 'Content appears legitimate. No malicious patterns detected by the ML classifier.' : `High-confidence  attack detected by the on-device ML classifier. Confidence: %`,
+      recommendations: isLegitimate ? ['No action required.'] : ['Do not engage with this content.', 'Report it to the relevant authority.', 'Delete or block the sender.'],
+      summary:        isLegitimate ? 'Content classified as legitimate.' : ` detected with % confidence.`,
+      _source:        'ml_layer1',
+    };
+  }
+
+  // -------------------------------------------------------------------------
+  // Layer 2: Claude via Bedrock (deep analysis path)
+  // Used when ML confidence is below threshold or ML service is unavailable.
   // -------------------------------------------------------------------------
   const systemPrompt = buildSystemPrompt();
-  const userMessage = buildUserMessage(inputType, extractedContent);
+  const userMessage = buildUserMessage(inputType, extractedContent, mlHint);
 
   const requestBody = {
     anthropic_version: 'bedrock-2023-05-31',

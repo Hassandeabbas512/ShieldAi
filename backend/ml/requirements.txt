@@ -1,0 +1,23 @@
+﻿# Core ML — Python 3.13 compatible
+torch==2.6.0
+transformers==4.51.3
+datasets==3.6.0
+scikit-learn==1.6.1
+accelerate==1.6.0
+evaluate==0.4.3
+
+# Data handling
+pandas==2.2.3
+numpy==2.2.5
+
+# API serving
+fastapi==0.115.12
+uvicorn==0.34.2
+pydantic==2.11.4
+
+# Utilities
+boto3==1.38.23
+python-dotenv==1.1.0
+requests==2.32.3
+tqdm==4.67.1
+httpx==0.28.1

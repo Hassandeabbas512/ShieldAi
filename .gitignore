@@ -43,3 +43,18 @@ backend/.env
 # generated native folders
 /ios
 /android
+
+# Kiro MCP config (contains secrets)
+.kiro/settings/
+# ML — Python virtual env and model weights (too large for git)
+backend/ml/venv/
+backend/ml/models/
+__pycache__/
+*.pyc
+*.safetensors
+*.bin
+*.pt
+*.ckpt
+
+# Kiro spec config (contains session IDs)
+.kiro/specs/*/config.kiro
