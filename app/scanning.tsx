@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+﻿import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -17,6 +17,7 @@ import {
   ApiError,
 } from '../src/services/apiService';
 import { AnalysisResult } from '../src/mocks/analysisResult';
+import { setLastAnalysis } from '../src/services/lastAnalysis';
 
 const scanSteps = [
   { text: 'Extracting content...', icon: '📄' },
@@ -187,6 +188,12 @@ export default function ScanningScreen() {
     ])
       .then(([result]) => {
         clearInterval(stepInterval);
+        setLastAnalysis({
+          result,
+          content: params.textInput || params.urlInput || '',
+          inputType,
+          at: Date.now(),
+        });
         router.replace({
           pathname: '/result',
           params: { resultJson: JSON.stringify(result) },

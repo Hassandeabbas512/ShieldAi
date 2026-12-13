@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState, useCallback } from 'react';
 import {
   AudioModule,
   useAudioRecorder,
@@ -16,24 +16,75 @@ import {
   Alert,
   KeyboardAvoidingView,
   Platform,
+  useWindowDimensions,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { Colors, Spacing, FontSize, BorderRadius } from '../../src/theme/colors';
+import { ThreatBadge } from '../../src/components/ThreatBadge';
+import { getLastAnalysis, type LastAnalysis } from '../../src/services/lastAnalysis';
 
 type InputTab = 'text' | 'screenshot' | 'audio' | 'url';
 
-const tabs: { key: InputTab; label: string; icon: string }[] = [
-  { key: 'text', label: 'Text', icon: '📝' },
-  { key: 'screenshot', label: 'Image', icon: '📸' },
-  { key: 'audio', label: 'Audio', icon: '🎤' },
-  { key: 'url', label: 'URL', icon: '🔗' },
+/**
+ * Tab keys are intentionally unchanged ('text' | 'screenshot' | 'audio' | 'url')
+ * so the scanning-screen param contract and backend channel mapping behave
+ * exactly as before. Labels/wording are presentation only.
+ */
+const tabs: { key: InputTab; label: string; sub: string; icon: string }[] = [
+  { key: 'text', label: 'Message', sub: 'Email · SMS · Chat', icon: '📝' },
+  { key: 'screenshot', label: 'Screenshot', sub: 'OCR upload', icon: '📸' },
+  { key: 'audio', label: 'Audio', sub: 'Call transcript', icon: '🎤' },
+  { key: 'url', label: 'URL', sub: 'Link check', icon: '🔗' },
 ];
+
+const textChannels = [
+  { key: 'email', label: 'Email', icon: '✉️' },
+  { key: 'sms', label: 'SMS', icon: '💬' },
+  { key: 'chat', label: 'WhatsApp / Chat', icon: '🟢' },
+] as const;
+
+const threatColors: Record<string, { main: string; muted: string }> = {
+  high: { main: Colors.danger, muted: Colors.dangerMuted },
+  medium: { main: Colors.warning, muted: Colors.warningMuted },
+  low: { main: Colors.success, muted: Colors.successMuted },
+};
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/** Splits `text` around `tokens` and highlights the matches. */
+function renderHighlighted(text: string, tokens: string[]) {
+  const usable = tokens.filter((t) => typeof t === 'string' && t.length > 2);
+  if (!text || usable.length === 0) {
+    return <Text style={vStyles.contentText}>{text || '—'}</Text>;
+  }
+  const pattern = new RegExp(`(${usable.map(escapeRegExp).join('|')})`, 'gi');
+  const parts = text.split(pattern);
+  return (
+    <Text style={vStyles.contentText}>
+      {parts.map((part, i) =>
+        usable.some((t) => t.toLowerCase() === part.toLowerCase()) ? (
+          <Text key={i} style={vStyles.highlighted}>
+            {part}
+          </Text>
+        ) : (
+          <Text key={i}>{part}</Text>
+        ),
+      )}
+    </Text>
+  );
+}
 
 export default function AnalyzeScreen() {
   const router = useRouter();
+  const { width } = useWindowDimensions();
+  const isDesktop = width >= 900;
+
   const [activeTab, setActiveTab] = useState<InputTab>('text');
   const [textInput, setTextInput] = useState('');
   const [urlInput, setUrlInput] = useState('');
+  const [textChannel, setTextChannel] = useState<(typeof textChannels)[number]['key']>('email');
 
   // Image state: store the full asset from the picker
   const [imageAsset, setImageAsset] = useState<{
@@ -48,6 +99,15 @@ export default function AnalyzeScreen() {
   // Live recording state
   const [isRecording, setIsRecording] = useState(false);
   const audioRecorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
+
+  // Latest verdict for the XAI output pane (session store; no flow changes)
+  const [last, setLast] = useState<LastAnalysis | null>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      setLast(getLastAnalysis());
+    }, []),
+  );
 
   // ---------------------------------------------------------------------------
   // Image picker
@@ -162,11 +222,35 @@ export default function AnalyzeScreen() {
       <Text style={styles.inputHint}>
         Email text, SMS messages, chat messages, or any suspicious communication
       </Text>
+
+      {/* Cosmetic channel chips — only affect placeholder wording */}
+      <View style={styles.channelRow}>
+        {textChannels.map((ch) => (
+          <TouchableOpacity
+            key={ch.key}
+            style={[styles.channelChip, textChannel === ch.key && styles.channelChipActive]}
+            onPress={() => setTextChannel(ch.key)}
+            activeOpacity={0.7}
+          >
+            <Text style={styles.channelChipIcon}>{ch.icon}</Text>
+            <Text style={[styles.channelChipLabel, textChannel === ch.key && styles.channelChipLabelActive]}>
+              {ch.label}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+
       <TextInput
         style={styles.textArea}
         multiline
         numberOfLines={8}
-        placeholder="Paste the suspicious message here..."
+        placeholder={
+          textChannel === 'email'
+            ? 'Paste the suspicious email here...'
+            : textChannel === 'sms'
+              ? 'Paste the suspicious SMS here...'
+              : 'Paste the suspicious chat message here...'
+        }
         placeholderTextColor={Colors.text.muted}
         value={textInput}
         onChangeText={setTextInput}
@@ -295,56 +379,194 @@ export default function AnalyzeScreen() {
     }
   };
 
-  return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-      >
-        {/* Segmented Tabs */}
-        <View style={styles.segmentedControl}>
-          {tabs.map((tab) => (
-            <TouchableOpacity
-              key={tab.key}
-              style={[
-                styles.segment,
-                activeTab === tab.key && styles.segmentActive,
-              ]}
-              onPress={() => setActiveTab(tab.key)}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.segmentIcon}>{tab.icon}</Text>
-              <Text
-                style={[
-                  styles.segmentLabel,
-                  activeTab === tab.key && styles.segmentLabelActive,
-                ]}
-              >
-                {tab.label}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-
-        {/* Input Content */}
-        {renderContent()}
-
-        {/* Info Banner */}
-        <View style={styles.infoBanner}>
-          <Text style={styles.infoIcon}>🔒</Text>
-          <Text style={styles.infoText}>
-            Your data is sent securely to the ShieldAI analysis server and never stored permanently.
+  // ---------------------------------------------------------------------------
+  // XAI verdict pane (output)
+  // ---------------------------------------------------------------------------
+  const renderVerdictPane = () => {
+    if (!last) {
+      return (
+        <View style={vStyles.emptyWrap}>
+          <Text style={vStyles.emptyIcon}>🛡️</Text>
+          <Text style={vStyles.emptyTitle}>No verdict yet</Text>
+          <Text style={vStyles.emptyText}>
+            Submit content on the left. The explainable threat verdict — risk score,
+            attack vector, highlighted manipulation triggers, and defense steps —
+            will appear here after each analysis.
           </Text>
         </View>
+      );
+    }
+
+    const result = last?.result ?? null;
+    const level = (result?.threatLevel ?? 'low') as 'high' | 'medium' | 'low';
+    const colors = threatColors[level] ?? threatColors.low;
+    const score = result?.confidenceScore ?? 0;
+    const attackType = result?.attackType ?? 'Unclassified';
+    const techniques = result?.techniques ?? [];
+    const recommendations = result?.recommendations ?? [];
+    const explanation = result?.explanation ?? '';
+    const summary = result?.summary ?? '';
+    const content = last?.content ?? '';
+    const tokens = techniques
+      .map((t) => t?.name)
+      .filter((n): n is string => typeof n === 'string' && n.length > 2);
+
+    return (
+      <ScrollView style={vStyles.paneScroll} contentContainerStyle={vStyles.paneContent} showsVerticalScrollIndicator={false}>
+        {/* Risk score + verdict badge */}
+        <View style={[vStyles.verdictCard, { borderColor: colors.main, backgroundColor: colors.muted }]}>
+          <View style={vStyles.verdictTop}>
+            <ThreatBadge level={level} size="lg" />
+            <View style={vStyles.scoreWrap}>
+              <Text style={[vStyles.scoreValue, { color: colors.main }]}>{score}%</Text>
+              <Text style={vStyles.scoreLabel}>Risk Confidence</Text>
+            </View>
+          </View>
+          <View style={vStyles.scoreTrack}>
+            <View style={[vStyles.scoreFill, { width: `${Math.min(100, Math.max(0, score))}%`, backgroundColor: colors.main }]} />
+          </View>
+          {summary ? <Text style={vStyles.summaryText}>{summary}</Text> : null}
+        </View>
+
+        {/* Attack vector */}
+        <View style={vStyles.metaRow}>
+          <View style={[vStyles.metaCard, { borderColor: colors.main }]}>
+            <Text style={vStyles.metaLabel}>Attack Vector</Text>
+            <Text style={[vStyles.metaValue, { color: colors.main }]}>{attackType}</Text>
+          </View>
+          <View style={vStyles.metaCard}>
+            <Text style={vStyles.metaLabel}>Channel</Text>
+            <Text style={vStyles.metaValue}>{last?.inputType ?? '—'}</Text>
+          </View>
+        </View>
+
+        {/* Highlighted manipulation triggers in analyzed content */}
+        <Text style={vStyles.paneSectionTitle}>🎭 Manipulation Triggers</Text>
+        {techniques.length === 0 ? (
+          <Text style={vStyles.mutedNote}>No manipulation triggers were flagged.</Text>
+        ) : (
+          <View style={vStyles.triggerList}>
+            {techniques.map((t, i) => (
+              <View key={i} style={vStyles.triggerCard}>
+                <View style={vStyles.triggerHeader}>
+                  <View style={[vStyles.triggerDot, { backgroundColor: colors.main }]} />
+                  <Text style={vStyles.triggerName}>{t?.name ?? 'Unnamed trigger'}</Text>
+                </View>
+                <Text style={vStyles.triggerDesc}>{t?.description ?? ''}</Text>
+              </View>
+            ))}
+          </View>
+        )}
+
+        <Text style={vStyles.paneSectionTitle}>🖍️ Trigger Highlights in Content</Text>
+        <View style={vStyles.contentCard}>
+          {content ? (
+            renderHighlighted(content, tokens)
+          ) : (
+            <Text style={vStyles.mutedNote}>
+              Source content (OCR / audio transcript) is not available for inline highlighting.
+            </Text>
+          )}
+        </View>
+
+        {/* Why it is dangerous */}
+        {explanation ? (
+          <>
+            <Text style={vStyles.paneSectionTitle}>🔬 Why This Verdict</Text>
+            <View style={vStyles.contentCard}>
+              <Text style={vStyles.contentText}>{explanation}</Text>
+            </View>
+          </>
+        ) : null}
+
+        {/* Defense steps */}
+        <Text style={vStyles.paneSectionTitle}>✅ Defense Steps</Text>
+        <View style={vStyles.recCard}>
+          {recommendations.length === 0 ? (
+            <Text style={vStyles.mutedNote}>No defense steps were returned.</Text>
+          ) : (
+            recommendations.map((rec, i) => (
+              <View key={i} style={vStyles.recItem}>
+                <View style={vStyles.recBullet}>
+                  <Text style={vStyles.recBulletText}>{i + 1}</Text>
+                </View>
+                <Text style={vStyles.recText}>{rec ?? ''}</Text>
+              </View>
+            ))
+          )}
+        </View>
       </ScrollView>
+    );
+  };
+
+  // ---------------------------------------------------------------------------
+  // Layout: split pane on desktop, stacked on small screens
+  // ---------------------------------------------------------------------------
+  const inputPane = (
+    <ScrollView
+      style={styles.scroll}
+      contentContainerStyle={styles.scrollContent}
+      showsVerticalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
+    >
+      <Text style={styles.paneTitle}>Multi-Channel Scanner</Text>
+      <Text style={styles.paneSubtitle}>Choose a channel and submit suspicious content</Text>
+
+      {/* Segmented Tabs */}
+      <View style={styles.segmentedControl}>
+        {tabs.map((tab) => (
+          <TouchableOpacity
+            key={tab.key}
+            style={[
+              styles.segment,
+              activeTab === tab.key && styles.segmentActive,
+            ]}
+            onPress={() => setActiveTab(tab.key)}
+            activeOpacity={0.7}
+          >
+            <Text style={styles.segmentIcon}>{tab.icon}</Text>
+            <Text style={[styles.segmentLabel, activeTab === tab.key && styles.segmentLabelActive]}>
+              {tab.label}
+            </Text>
+            <Text style={[styles.segmentSub, activeTab === tab.key && styles.segmentLabelActive]}>
+              {tab.sub}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      {/* Input Content */}
+      {renderContent()}
+
+      {/* Info Banner */}
+      <View style={styles.infoBanner}>
+        <Text style={styles.infoIcon}>🔒</Text>
+        <Text style={styles.infoText}>
+          Your data is sent securely to the ShieldAI analysis server and never stored permanently.
+        </Text>
+      </View>
+    </ScrollView>
+  );
+
+  return (
+    <KeyboardAvoidingView
+      style={[styles.container, isDesktop && styles.containerRow]}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      <View style={[styles.pane, isDesktop && styles.paneSplitLeft]}>
+        {inputPane}
+      </View>
+
+      <View style={[styles.pane, styles.paneOutput, isDesktop && styles.paneSplitRight]}>
+        <View style={vStyles.paneHeader}>
+          <Text style={vStyles.paneHeaderIcon}>🧠</Text>
+          <Text style={vStyles.paneHeaderTitle}>Explainable AI Threat Verdict</Text>
+        </View>
+        <View style={vStyles.paneBody}>{renderVerdictPane()}</View>
+      </View>
 
       {/* CTA Button - Fixed at bottom */}
-      <View style={styles.ctaContainer}>
+      <View style={[styles.ctaContainer, isDesktop && styles.ctaContainerRow]}>
         <TouchableOpacity
           style={[styles.ctaButton, !canAnalyze() && styles.ctaButtonDisabled]}
           onPress={handleAnalyze}
@@ -366,6 +588,22 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.bg.primary,
   },
+  containerRow: {
+    flexDirection: 'row',
+    alignItems: 'stretch',
+  },
+  pane: {
+    flex: 1,
+    minWidth: 0,
+  },
+  paneSplitLeft: {
+    borderRightWidth: 1,
+    borderRightColor: Colors.border,
+  },
+  paneSplitRight: {},
+  paneOutput: {
+    backgroundColor: Colors.bg.primary,
+  },
   scroll: {
     flex: 1,
   },
@@ -373,22 +611,36 @@ const styles = StyleSheet.create({
     padding: Spacing.lg,
     paddingBottom: Spacing.xl,
   },
+  paneTitle: {
+    fontSize: FontSize.xxl,
+    fontWeight: '800',
+    color: Colors.text.primary,
+  },
+  paneSubtitle: {
+    fontSize: FontSize.sm,
+    color: Colors.text.secondary,
+    marginTop: 2,
+    marginBottom: Spacing.lg,
+  },
   segmentedControl: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     backgroundColor: Colors.bg.card,
     borderRadius: BorderRadius.md,
     padding: 4,
     marginBottom: Spacing.lg,
     borderWidth: 1,
     borderColor: Colors.border,
+    gap: 4,
   },
   segment: {
-    flex: 1,
+    flexBasis: '24%',
+    flexGrow: 1,
     flexDirection: 'column',
     alignItems: 'center',
     paddingVertical: Spacing.sm + 2,
     borderRadius: BorderRadius.sm,
-    gap: 4,
+    gap: 2,
   },
   segmentActive: {
     backgroundColor: Colors.accent.primaryMuted,
@@ -400,15 +652,51 @@ const styles = StyleSheet.create({
   },
   segmentLabel: {
     fontSize: FontSize.xs,
-    fontWeight: '600',
+    fontWeight: '700',
     color: Colors.text.muted,
     letterSpacing: 0.3,
+  },
+  segmentSub: {
+    fontSize: 9,
+    color: Colors.text.muted,
   },
   segmentLabelActive: {
     color: Colors.accent.primary,
   },
   tabContent: {
     marginBottom: Spacing.lg,
+  },
+  channelRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.sm,
+    marginBottom: Spacing.md,
+  },
+  channelChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: Spacing.sm + 4,
+    paddingVertical: Spacing.xs + 2,
+    borderRadius: BorderRadius.full,
+    backgroundColor: Colors.bg.input,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  channelChipActive: {
+    backgroundColor: Colors.accent.secondaryMuted,
+    borderColor: Colors.accent.secondary,
+  },
+  channelChipIcon: {
+    fontSize: 12,
+  },
+  channelChipLabel: {
+    fontSize: FontSize.xs,
+    fontWeight: '600',
+    color: Colors.text.secondary,
+  },
+  channelChipLabelActive: {
+    color: Colors.accent.secondary,
   },
   inputLabel: {
     fontSize: FontSize.lg,
@@ -555,6 +843,12 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: Colors.border,
   },
+  ctaContainerRow: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
   ctaButton: {
     flexDirection: 'row',
     backgroundColor: Colors.accent.primary,
@@ -579,5 +873,183 @@ const styles = StyleSheet.create({
   },
   ctaTextDisabled: {
     color: Colors.text.muted,
+  },
+});
+
+const vStyles = StyleSheet.create({
+  paneHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    paddingHorizontal: Spacing.lg,
+    paddingTop: Spacing.lg,
+    paddingBottom: Spacing.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.border,
+    backgroundColor: Colors.bg.card,
+  },
+  paneHeaderIcon: { fontSize: 18 },
+  paneHeaderTitle: {
+    fontSize: FontSize.md,
+    fontWeight: '700',
+    color: Colors.text.primary,
+  },
+  paneBody: { flex: 1 },
+  paneScroll: { flex: 1 },
+  paneContent: { padding: Spacing.lg, paddingBottom: Spacing.xxl },
+  paneSectionTitle: {
+    fontSize: FontSize.md,
+    fontWeight: '700',
+    color: Colors.text.primary,
+    marginTop: Spacing.lg,
+    marginBottom: Spacing.sm,
+  },
+  emptyWrap: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: Spacing.xl,
+  },
+  emptyIcon: { fontSize: 48, marginBottom: Spacing.md },
+  emptyTitle: {
+    fontSize: FontSize.lg,
+    fontWeight: '700',
+    color: Colors.text.primary,
+    marginBottom: Spacing.sm,
+  },
+  emptyText: {
+    fontSize: FontSize.sm,
+    color: Colors.text.secondary,
+    textAlign: 'center',
+    lineHeight: 20,
+  },
+  verdictCard: {
+    borderRadius: BorderRadius.lg,
+    padding: Spacing.lg,
+    borderWidth: 1,
+  },
+  verdictTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: Spacing.sm,
+  },
+  scoreWrap: { alignItems: 'flex-end' },
+  scoreValue: { fontSize: FontSize.hero, fontWeight: '800' },
+  scoreLabel: { fontSize: FontSize.xs, color: Colors.text.secondary, marginTop: 2 },
+  scoreTrack: {
+    height: 8,
+    borderRadius: BorderRadius.full,
+    backgroundColor: Colors.bg.elevated,
+    overflow: 'hidden',
+    marginBottom: Spacing.sm,
+  },
+  scoreFill: { height: '100%', borderRadius: BorderRadius.full },
+  summaryText: {
+    fontSize: FontSize.sm,
+    color: Colors.text.primary,
+    fontWeight: '500',
+    lineHeight: 20,
+  },
+  metaRow: {
+    flexDirection: 'row',
+    gap: Spacing.sm,
+    marginTop: Spacing.md,
+  },
+  metaCard: {
+    flex: 1,
+    backgroundColor: Colors.bg.card,
+    borderRadius: BorderRadius.md,
+    padding: Spacing.md,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  metaLabel: {
+    fontSize: FontSize.xs,
+    color: Colors.text.muted,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+    marginBottom: Spacing.xs,
+  },
+  metaValue: {
+    fontSize: FontSize.sm,
+    fontWeight: '700',
+    color: Colors.text.primary,
+  },
+  triggerList: { gap: Spacing.sm },
+  triggerCard: {
+    backgroundColor: Colors.bg.card,
+    borderRadius: BorderRadius.md,
+    padding: Spacing.md,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  triggerHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    marginBottom: Spacing.xs,
+  },
+  triggerDot: { width: 10, height: 10, borderRadius: BorderRadius.full },
+  triggerName: {
+    fontSize: FontSize.md,
+    fontWeight: '700',
+    color: Colors.text.primary,
+  },
+  triggerDesc: {
+    fontSize: FontSize.sm,
+    color: Colors.text.secondary,
+    lineHeight: 20,
+  },
+  contentCard: {
+    backgroundColor: Colors.bg.card,
+    borderRadius: BorderRadius.md,
+    padding: Spacing.md,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  contentText: {
+    fontSize: FontSize.sm,
+    color: Colors.text.secondary,
+    lineHeight: 22,
+  },
+  highlighted: {
+    backgroundColor: 'rgba(239, 68, 68, 0.25)',
+    color: Colors.danger,
+    fontWeight: '700',
+  },
+  mutedNote: {
+    fontSize: FontSize.sm,
+    color: Colors.text.muted,
+    lineHeight: 20,
+  },
+  recCard: {
+    backgroundColor: Colors.bg.card,
+    borderRadius: BorderRadius.md,
+    padding: Spacing.md,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    gap: Spacing.md,
+  },
+  recItem: { flexDirection: 'row', gap: Spacing.sm + 4 },
+  recBullet: {
+    width: 24,
+    height: 24,
+    borderRadius: BorderRadius.full,
+    backgroundColor: Colors.accent.primaryMuted,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 1,
+  },
+  recBulletText: {
+    fontSize: FontSize.xs,
+    fontWeight: '700',
+    color: Colors.accent.primary,
+  },
+  recText: {
+    flex: 1,
+    fontSize: FontSize.sm,
+    color: Colors.text.primary,
+    lineHeight: 21,
   },
 });
