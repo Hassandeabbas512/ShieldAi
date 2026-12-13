@@ -1,487 +1,891 @@
+﻿/**
+ * ShieldAI Advanced Learning Center
+ *
+ * Hub with 4 modes:
+ * 1. Modules - Interactive scenario-based learning
+ * 2. Detective - Message dissection (tap red flags)
+ * 3. Daily - Today's challenge
+ * 4. Dashboard - Progress, badges, category proficiency
+ *
+ * Plus pre/post assessment entry points.
+ */
+
 import React, { useState } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  LayoutAnimation,
-  Platform,
-  UIManager,
+  View, Text, StyleSheet, ScrollView, TouchableOpacity, SafeAreaView,
+  LayoutAnimation, Platform, UIManager, Dimensions, Animated,
 } from 'react-native';
 import { Colors, Spacing, FontSize, BorderRadius } from '../../src/theme/colors';
+import { LEARNING_MODULES, type LearningModule, type ScamChoice } from '../../src/data/learningModules';
+import { DETECTIVE_SCENARIOS, type DetectiveScenario } from '../../src/data/detectiveScenarios';
+import { ScamDetective } from '../../src/components/ScamDetective';
+import { BADGES, LEVELS, getLevelFromPoints, getNextLevel, DAILY_CHALLENGES, getTodaysChallenge, PRE_ASSESSMENT, POST_ASSESSMENT } from '../../src/data/gamification';
 
-// Enable LayoutAnimation on Android
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
 }
 
-interface ThreatInfo {
-  icon: string;
-  title: string;
-  subtitle: string;
-  color: string;
-  definition: string;
-  warningSigns: string[];
-  examples: string[];
-  protection: string[];
-}
+const SCREEN_W = Dimensions.get('window').width;
 
-const threats: ThreatInfo[] = [
-  {
-    icon: '🎣',
-    title: 'Phishing',
-    subtitle: 'Email-Based Deception',
-    color: Colors.danger,
-    definition:
-      'Phishing is a social engineering attack where malicious actors send fraudulent emails designed to trick recipients into revealing sensitive information, clicking malicious links, or downloading malware.',
-    warningSigns: [
-      'Sender address doesn\'t match the claimed organization',
-      'Generic greetings like "Dear Customer" instead of your name',
-      'Urgent language demanding immediate action',
-      'Suspicious links or attachments',
-      'Spelling and grammar errors in the message',
-    ],
-    examples: [
-      '"Your account has been compromised. Click here to verify your identity within 24 hours."',
-      '"You have an unclaimed tax refund. Enter your banking details to receive payment."',
-    ],
-    protection: [
-      'Always verify sender email addresses carefully',
-      'Hover over links before clicking to check the actual URL',
-      'Never provide passwords or sensitive data via email',
-      'Enable multi-factor authentication on all accounts',
-    ],
-  },
-  {
-    icon: '📞',
-    title: 'Vishing',
-    subtitle: 'Voice Call Attacks',
-    color: Colors.warning,
-    definition:
-      'Vishing (Voice Phishing) uses phone calls to deceive victims into sharing personal information, financial details, or granting remote access to their devices. Attackers often spoof caller IDs to appear legitimate.',
-    warningSigns: [
-      'Unsolicited calls claiming to be from your bank or government',
-      'Caller requests sensitive information (SSN, passwords, PINs)',
-      'Threats of legal action or account suspension',
-      'Requests to install remote access software',
-      'Pressure to make immediate decisions',
-    ],
-    examples: [
-      '"This is the IRS. You owe back taxes and a warrant will be issued unless you pay immediately."',
-      '"This is Microsoft Support. We\'ve detected malware on your computer and need remote access to fix it."',
-    ],
-    protection: [
-      'Hang up and call the organization directly using their official number',
-      'Never give out personal information to unsolicited callers',
-      'Be wary of caller ID — it can be spoofed',
-      'Register your number on the Do Not Call list',
-    ],
-  },
-  {
-    icon: '💬',
-    title: 'Smishing',
-    subtitle: 'SMS & Text Attacks',
-    color: '#8B5CF6',
-    definition:
-      'Smishing (SMS Phishing) uses text messages to lure victims into clicking malicious links, calling fraudulent numbers, or providing personal information. These attacks exploit the trust and urgency associated with text messages.',
-    warningSigns: [
-      'Unexpected texts from unknown numbers with links',
-      'Messages claiming package delivery issues',
-      'Texts requesting you to verify account information',
-      'Messages with shortened or suspicious URLs',
-      'Unsolicited prize or reward notifications',
-    ],
-    examples: [
-      '"Your package could not be delivered. Schedule re-delivery: [suspicious link]"',
-      '"Your bank account has been locked. Tap here to unlock: [malicious URL]"',
-    ],
-    protection: [
-      'Never click links in unexpected text messages',
-      'Verify delivery status through official carrier apps',
-      'Block and report spam text numbers',
-      'Contact your bank through official channels if concerned',
-    ],
-  },
-  {
-    icon: '💼',
-    title: 'Business Email Compromise',
-    subtitle: 'Corporate Fraud (BEC)',
-    color: Colors.accent.secondary,
-    definition:
-      'BEC is a sophisticated attack targeting businesses that conduct wire transfers or have suppliers abroad. Attackers compromise or impersonate executive email accounts to authorize fraudulent financial transactions.',
-    warningSigns: [
-      'Email from executive requesting urgent wire transfer',
-      'Changes to established payment procedures',
-      'Requests to keep the transaction confidential',
-      'Slight variations in email addresses or domain names',
-      'Pressure to bypass normal approval processes',
-    ],
-    examples: [
-      '"Hi, I need you to wire $45,000 to this new vendor account before end of business today. This is confidential. - CEO"',
-      '"Our supplier has changed their banking details. Please update the payment information for the next invoice."',
-    ],
-    protection: [
-      'Verify wire transfer requests via phone or in-person confirmation',
-      'Implement multi-person approval for financial transactions',
-      'Train employees on BEC red flags',
-      'Use email authentication (DMARC, SPF, DKIM)',
-    ],
-  },
-  {
-    icon: '🎭',
-    title: 'Pretexting',
-    subtitle: 'Fabricated Scenarios',
-    color: Colors.accent.primary,
-    definition:
-      'Pretexting involves creating a fabricated scenario (pretext) to engage a victim and gain their trust. The attacker assumes a false identity — such as a coworker, IT support, or authority figure — to manipulate the target into divulging information or performing actions.',
-    warningSigns: [
-      'Someone you don\'t recognize claims to need help urgently',
-      'Requests for information they should already have access to',
-      'Unusual verification requests from "IT support"',
-      'Stories that seem designed to build sympathy or trust',
-      'Requests that bypass normal security protocols',
-    ],
-    examples: [
-      '"Hi, I\'m from the IT department. We\'re doing a security audit and need your login credentials to verify your account."',
-      '"I\'m a new employee and locked out of my account. Can you let me use your computer to send an urgent email?"',
-    ],
-    protection: [
-      'Always verify the identity of anyone requesting sensitive information',
-      'Follow established verification protocols — never bypass them',
-      'Be skeptical of unsolicited requests, especially urgent ones',
-      'Report suspicious requests to your security team',
-    ],
-  },
-];
-
-const securityTips = [
-  {
-    tip: 'Always verify unexpected requests through a separate communication channel before taking action.',
-    category: 'Verification',
-  },
-  {
-    tip: 'Enable multi-factor authentication (MFA) on all accounts. Even if a password is compromised, MFA provides an additional layer of security.',
-    category: 'Authentication',
-  },
-  {
-    tip: 'Legitimate organizations will never ask for your password, PIN, or full credit card number via email, phone, or text.',
-    category: 'Awareness',
-  },
-];
-
-function ExpandableCard({ threat }: { threat: ThreatInfo }) {
-  const [expanded, setExpanded] = useState(false);
-
-  const toggle = () => {
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-    setExpanded(!expanded);
-  };
-
-  return (
-    <TouchableOpacity
-      style={[styles.card, expanded && { borderColor: threat.color }]}
-      onPress={toggle}
-      activeOpacity={0.8}
-    >
-      {/* Card Header */}
-      <View style={styles.cardHeader}>
-        <View style={[styles.cardIconContainer, { backgroundColor: `${threat.color}20` }]}>
-          <Text style={styles.cardIcon}>{threat.icon}</Text>
-        </View>
-        <View style={styles.cardTitleContainer}>
-          <Text style={styles.cardTitle}>{threat.title}</Text>
-          <Text style={styles.cardSubtitle}>{threat.subtitle}</Text>
-        </View>
-        <Text style={styles.chevron}>{expanded ? '▲' : '▼'}</Text>
-      </View>
-
-      {/* Expanded Content */}
-      {expanded && (
-        <View style={styles.expandedContent}>
-          {/* Definition */}
-          <Text style={styles.definition}>{threat.definition}</Text>
-
-          {/* Warning Signs */}
-          <View style={styles.subsection}>
-            <View style={styles.subsectionHeader}>
-              <Text style={styles.subsectionIcon}>⚠️</Text>
-              <Text style={styles.subsectionTitle}>Warning Signs</Text>
-            </View>
-            {threat.warningSigns.map((sign, idx) => (
-              <View key={idx} style={styles.bulletItem}>
-                <View style={[styles.bulletDot, { backgroundColor: Colors.warning }]} />
-                <Text style={styles.bulletText}>{sign}</Text>
-              </View>
-            ))}
-          </View>
-
-          {/* Real-World Examples */}
-          <View style={styles.subsection}>
-            <View style={styles.subsectionHeader}>
-              <Text style={styles.subsectionIcon}>💡</Text>
-              <Text style={styles.subsectionTitle}>Real-World Examples</Text>
-            </View>
-            {threat.examples.map((example, idx) => (
-              <View key={idx} style={styles.exampleCard}>
-                <Text style={styles.exampleText}>{example}</Text>
-              </View>
-            ))}
-          </View>
-
-          {/* How to Protect Yourself */}
-          <View style={styles.subsection}>
-            <View style={styles.subsectionHeader}>
-              <Text style={styles.subsectionIcon}>🛡️</Text>
-              <Text style={styles.subsectionTitle}>How to Protect Yourself</Text>
-            </View>
-            {threat.protection.map((tip, idx) => (
-              <View key={idx} style={styles.bulletItem}>
-                <View style={[styles.bulletDot, { backgroundColor: Colors.accent.primary }]} />
-                <Text style={styles.bulletText}>{tip}</Text>
-              </View>
-            ))}
-          </View>
-        </View>
-      )}
-    </TouchableOpacity>
-  );
-}
+type Tab = 'modules' | 'detective' | 'daily' | 'dashboard';
+type Phase = 'hub' | 'module-intro' | 'module-scenario' | 'module-feedback' | 'module-takeaways' | 'detective-play' | 'assessment';
 
 export default function LearnScreen() {
-  const todayTip = securityTips[Math.floor(Date.now() / 86400000) % securityTips.length];
+  const [tab, setTab] = useState<Tab>('modules');
+  const [phase, setPhase] = useState<Phase>('hub');
+  const [activeModule, setActiveModule] = useState<LearningModule | null>(null);
+  const [activeDetective, setActiveDetective] = useState<DetectiveScenario | null>(null);
+  const [selectedChoice, setSelectedChoice] = useState<ScamChoice | null>(null);
+  const [completedModules, setCompletedModules] = useState<Set<string>>(new Set());
+  const [completedDetectives, setCompletedDetectives] = useState<Set<string>>(new Set());
+  const [totalPoints, setTotalPoints] = useState(0);
+  const [streak, setStreak] = useState(0);
+  const [badgesEarned, setBadgesEarned] = useState<Set<string>>(new Set());
+  const [assessmentMode, setAssessmentMode] = useState<'pre' | 'post' | null>(null);
+  const [assessmentAnswers, setAssessmentAnswers] = useState<number[]>([]);
+  const [preScore, setPreScore] = useState<number | null>(null);
+  const [postScore, setPostScore] = useState<number | null>(null);
+  const [categoryStats, setCategoryStats] = useState<Record<string, { correct: number; total: number }>>({});
+
+  const level = getLevelFromPoints(totalPoints);
+  const nextLevel = getNextLevel(totalPoints);
+  const daily = getTodaysChallenge();
+
+  // --- Module handlers ---
+  const startModule = (m: LearningModule) => {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setActiveModule(m);
+    setPhase('module-intro');
+  };
+
+  const handleChoice = (c: ScamChoice) => {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setSelectedChoice(c);
+    setPhase('module-feedback');
+    if (c.isSafe) {
+      setStreak(s => s + 1);
+      setTotalPoints(p => p + 10);
+    } else {
+      setStreak(0);
+    }
+    if (activeModule) {
+      setCategoryStats(prev => {
+        const cat = activeModule.title;
+        const existing = prev[cat] || { correct: 0, total: 0 };
+        return { ...prev, [cat]: { correct: existing.correct + (c.isSafe ? 1 : 0), total: existing.total + 1 } };
+      });
+    }
+  };
+
+  const completeModule = () => {
+    if (activeModule) {
+      const newCompleted = new Set(completedModules);
+      newCompleted.add(activeModule.id);
+      setCompletedModules(newCompleted);
+      setTotalPoints(p => p + 25);
+      if (newCompleted.size === LEARNING_MODULES.length) {
+        setBadgesEarned(prev => new Set(prev).add('all-modules'));
+        setTotalPoints(p => p + 500);
+      }
+    }
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setPhase('hub');
+    setActiveModule(null);
+    setSelectedChoice(null);
+  };
+
+  // --- Detective handlers ---
+  const startDetective = (s: DetectiveScenario) => {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setActiveDetective(s);
+    setPhase('detective-play');
+  };
+
+  const completeDetective = (score: number, total: number) => {
+    if (activeDetective) {
+      const newCompleted = new Set(completedDetectives);
+      newCompleted.add(activeDetective.id);
+      setCompletedDetectives(newCompleted);
+      setTotalPoints(p => p + score);
+      setCategoryStats(prev => {
+        const cat = activeDetective.category;
+        const existing = prev[cat] || { correct: 0, total: 0 };
+        return { ...prev, [cat]: { correct: existing.correct + Math.round(score / 10), total: existing.total + total } };
+      });
+      if (newCompleted.size >= 1 && !badgesEarned.has('first-detective')) {
+        setBadgesEarned(prev => new Set(prev).add('first-detective'));
+        setTotalPoints(p => p + 50);
+      }
+    }
+  };
+
+  // --- Assessment handlers ---
+  const startAssessment = (mode: 'pre' | 'post') => {
+    setAssessmentMode(mode);
+    setAssessmentAnswers([]);
+    setPhase('assessment');
+  };
+
+  const submitAssessment = () => {
+    const questions = assessmentMode === 'pre' ? PRE_ASSESSMENT : POST_ASSESSMENT;
+    let correct = 0;
+    assessmentAnswers.forEach((ans, i) => {
+      if (ans === questions[i].correctAnswer) correct++;
+    });
+    const score = Math.round((correct / questions.length) * 100);
+    if (assessmentMode === 'pre') {
+      setPreScore(score);
+      setTotalPoints(p => p + 50);
+      setBadgesEarned(prev => new Set(prev).add('pre-assessment'));
+    } else {
+      setPostScore(score);
+      setTotalPoints(p => p + 100);
+      setBadgesEarned(prev => new Set(prev).add('post-assessment'));
+      if (preScore !== null && score > preScore) {
+        setBadgesEarned(prev => new Set(prev).add('improved-score'));
+        setTotalPoints(p => p + 150);
+      }
+    }
+    setPhase('hub');
+    setAssessmentMode(null);
+  };
+
+  const backToHub = () => {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setPhase('hub');
+    setActiveModule(null);
+    setActiveDetective(null);
+    setSelectedChoice(null);
+    setAssessmentMode(null);
+  };
+
+  // === MODULE FLOW ===
+  if (phase === 'module-intro' && activeModule) {
+    return (
+      <SafeAreaView style={styles.safe}>
+        <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+          <TouchableOpacity onPress={backToHub} style={styles.backBtn}><Text style={styles.backBtnText}>← Back</Text></TouchableOpacity>
+          <View style={styles.introWrap}>
+            <View style={[styles.introIconBig, { backgroundColor: activeModule.color + '20' }]}>
+              <Text style={styles.introIconText}>{activeModule.icon}</Text>
+            </View>
+            <Text style={styles.introTitle}>{activeModule.title}</Text>
+            <Text style={styles.introTitleUrdu}>{activeModule.titleUrdu}</Text>
+            <View style={styles.introLearnCard}>
+              <Text style={styles.introLearnLabel}>What you will learn</Text>
+              <Text style={styles.introLearnText}>{activeModule.whatYouLearn}</Text>
+              <Text style={styles.introLearnUrdu}>{activeModule.whatYouLearnUrdu}</Text>
+            </View>
+            <TouchableOpacity style={styles.introStartBtn} activeOpacity={0.8} onPress={() => { LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut); setPhase('module-scenario'); }}>
+              <Text style={styles.introStartText}>Start Scenario →</Text>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
+  if (phase === 'module-scenario' && activeModule) {
+    return (
+      <SafeAreaView style={styles.safe}>
+        <View style={styles.container}>
+          <TouchableOpacity onPress={backToHub} style={styles.backBtn}><Text style={styles.backBtnText}>← Back</Text></TouchableOpacity>
+          <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+            <Text style={styles.scenarioLabel}>A message has arrived...</Text>
+            <View style={styles.phoneSim}>
+              <View style={styles.phoneSimHeader}>
+                <Text style={styles.phoneSimType}>{activeModule.scenario.type === 'sms' ? 'SMS' : activeModule.scenario.type === 'call' ? 'Incoming Call' : activeModule.scenario.type === 'whatsapp' ? 'WhatsApp' : 'Email'}</Text>
+                <Text style={styles.phoneSimTime}>{activeModule.scenario.time}</Text>
+              </View>
+              <View style={styles.phoneSimBody}>
+                <Text style={styles.phoneSimSender}>{activeModule.scenario.sender}</Text>
+                <View style={styles.messageBubble}><Text style={styles.messageText}>{activeModule.scenario.message}</Text></View>
+              </View>
+            </View>
+            <Text style={styles.choicePrompt}>What do you do?</Text>
+            <Text style={styles.choicePromptUrdu}>Aap kya karte hain?</Text>
+            <View style={styles.choicesContainer}>
+              {activeModule.choices.map((c) => (
+                <TouchableOpacity key={c.id} style={styles.choiceButton} activeOpacity={0.7} onPress={() => handleChoice(c)}>
+                  <Text style={styles.choiceIcon}>{c.icon}</Text>
+                  <View style={styles.choiceTextWrap}>
+                    <Text style={styles.choiceText}>{c.text}</Text>
+                    <Text style={styles.choiceTextUrdu}>{c.textUrdu}</Text>
+                  </View>
+                  <Text style={styles.choiceArrow}>→</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </ScrollView>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (phase === 'module-feedback' && activeModule && selectedChoice) {
+    const isSafe = selectedChoice.isSafe;
+    const isDangerous = selectedChoice.severity === 'dangerous';
+    const bg = isSafe ? Colors.success : selectedChoice.severity === 'risky' ? Colors.warning : Colors.danger;
+    return (
+      <SafeAreaView style={[styles.safe, { backgroundColor: bg + '08' }]}>
+        <View style={styles.container}>
+          <ScrollView contentContainerStyle={[styles.content, { alignItems: 'center', paddingTop: 40 }]} showsVerticalScrollIndicator={false}>
+            <View style={[styles.feedbackIconBig, { backgroundColor: bg + '20' }]}>
+              <Text style={styles.feedbackIconText}>{isSafe ? '✅' : isDangerous ? '⛔' : '⚠️'}</Text>
+            </View>
+            <Text style={[styles.feedbackLabel, { color: bg }]}>{isSafe ? 'SAFE CHOICE!' : isDangerous ? 'DANGER!' : 'RISKY!'}</Text>
+            <Text style={styles.feedbackLabelUrdu}>{isSafe ? 'Sahi faisla!' : isDangerous ? 'Khatarnak!' : 'Ehtiyat!'}</Text>
+            <View style={styles.feedbackChoiceCard}>
+              <Text style={styles.feedbackChoiceIcon}>{selectedChoice.icon}</Text>
+              <Text style={styles.feedbackChoiceText}>{selectedChoice.text}</Text>
+            </View>
+            <View style={[styles.consequenceCard, { borderColor: bg + '40', backgroundColor: bg + '08' }]}>
+              <Text style={styles.consequenceHeader}>What happened:</Text>
+              <Text style={styles.consequenceText}>{selectedChoice.consequence}</Text>
+              <View style={styles.consequenceDivider} />
+              <Text style={styles.consequenceUrdu}>{selectedChoice.consequenceUrdu}</Text>
+            </View>
+            <TouchableOpacity style={[styles.feedbackContinueBtn, { backgroundColor: bg }]} activeOpacity={0.8} onPress={() => { LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut); setPhase('module-takeaways'); }}>
+              <Text style={styles.feedbackContinueText}>Continue →</Text>
+            </TouchableOpacity>
+          </ScrollView>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (phase === 'module-takeaways' && activeModule) {
+    return (
+      <SafeAreaView style={styles.safe}>
+        <View style={styles.container}>
+          <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+            <View style={styles.takeawayHeader}>
+              <Text style={styles.takeawayIcon}>{activeModule.icon}</Text>
+              <Text style={styles.takeawayTitle}>Key Takeaways</Text>
+              <Text style={styles.takeawayTitleUrdu}>Yaad rakhein</Text>
+            </View>
+            <View style={styles.takeawayList}>
+              {activeModule.takeaways.map((t, i) => (
+                <View key={i} style={styles.takeawayItem}>
+                  <View style={styles.takeawayItemIcon}><Text style={styles.takeawayItemIconText}>{t.icon}</Text></View>
+                  <View style={styles.takeawayItemText}>
+                    <Text style={styles.takeawayItemTextEn}>{t.text}</Text>
+                    <Text style={styles.takeawayItemTextUrdu}>{t.textUrdu}</Text>
+                  </View>
+                </View>
+              ))}
+            </View>
+            <View style={styles.impactCard}>
+              <View style={styles.impactHeader}><Text style={styles.impactIcon}>📊</Text><Text style={styles.impactTitle}>Real-Life Impact</Text></View>
+              <Text style={styles.impactText}>{activeModule.realLifeImpact}</Text>
+              <View style={styles.impactDivider} />
+              <Text style={styles.impactUrdu}>{activeModule.realLifeImpactUrdu}</Text>
+            </View>
+            <View style={styles.completionCard}>
+              <Text style={styles.completionBadge}>🏆</Text>
+              <Text style={styles.completionText}>Module Complete!</Text>
+            </View>
+            <TouchableOpacity style={styles.doneBtn} activeOpacity={0.8} onPress={completeModule}><Text style={styles.doneBtnText}>Back to Modules →</Text></TouchableOpacity>
+          </ScrollView>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  // === DETECTIVE FLOW ===
+  if (phase === 'detective-play' && activeDetective) {
+    return <ScamDetective scenario={activeDetective} onComplete={completeDetective} onBack={backToHub} />;
+  }
+
+  // === ASSESSMENT FLOW ===
+  if (phase === 'assessment' && assessmentMode) {
+    const questions = assessmentMode === 'pre' ? PRE_ASSESSMENT : POST_ASSESSMENT;
+    const currentIdx = assessmentAnswers.length;
+    const isComplete = currentIdx >= questions.length;
+
+    if (isComplete) {
+      let correct = 0;
+      assessmentAnswers.forEach((ans, i) => { if (ans === questions[i].correctAnswer) correct++; });
+      const score = Math.round((correct / questions.length) * 100);
+      return (
+        <SafeAreaView style={styles.safe}>
+          <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+            <View style={styles.assessmentResultWrap}>
+              <Text style={styles.assessmentResultIcon}>{assessmentMode === 'pre' ? '📝' : '🎓'}</Text>
+              <Text style={styles.assessmentResultTitle}>{assessmentMode === 'pre' ? 'Pre-Test Complete' : 'Post-Test Complete'}</Text>
+              <Text style={styles.assessmentScore}>{score}%</Text>
+              <Text style={styles.assessmentCorrect}>{correct} out of {questions.length} correct</Text>
+              {assessmentMode === 'post' && preScore !== null && (
+                <View style={[styles.improvementCard, { backgroundColor: score > preScore ? Colors.successMuted : Colors.warningMuted, borderColor: score > preScore ? 'rgba(16,185,129,0.3)' : 'rgba(245,158,11,0.3)' }]}>
+                  <Text style={styles.improvementLabel}>Improvement</Text>
+                  <Text style={[styles.improvementValue, { color: score > preScore ? Colors.success : Colors.warning }]}>
+                    {score > preScore ? `+${score - preScore}% better!` : `No improvement. Pre: ${preScore}% → Post: ${score}%`}
+                  </Text>
+                </View>
+              )}
+              <TouchableOpacity style={styles.doneBtn} onPress={submitAssessment} activeOpacity={0.8}>
+                <Text style={styles.doneBtnText}>Back to Hub →</Text>
+              </TouchableOpacity>
+            </View>
+          </ScrollView>
+        </SafeAreaView>
+      );
+    }
+
+    const q = questions[currentIdx];
+    return (
+      <SafeAreaView style={styles.safe}>
+        <View style={styles.container}>
+          <TouchableOpacity onPress={backToHub} style={styles.backBtn}><Text style={styles.backBtnText}>← Back</Text></TouchableOpacity>
+          <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+            <View style={styles.assessProgress}>
+              <Text style={styles.assessProgressText}>Question {currentIdx + 1} of {questions.length}</Text>
+              <View style={styles.assessProgressBar}>
+                <View style={[styles.assessProgressFill, { width: `${((currentIdx) / questions.length) * 100}%` }]} />
+              </View>
+            </View>
+            <View style={styles.assessCategoryBadge}>
+              <Text style={styles.assessCategoryText}>{q.category}</Text>
+            </View>
+            <Text style={styles.assessQuestion}>{q.question}</Text>
+            <Text style={styles.assessQuestionUrdu}>{q.questionUrdu}</Text>
+            <View style={styles.assessOptions}>
+              {q.options.map((opt, i) => (
+                <TouchableOpacity
+                  key={i}
+                  style={[
+                    styles.assessOptionBtn,
+                    assessmentAnswers[currentIdx] === i && { borderColor: Colors.accent.primary, borderWidth: 2, backgroundColor: Colors.accent.primaryMuted },
+                  ]}
+                  activeOpacity={0.7}
+                  onPress={() => {
+                    const newAns = [...assessmentAnswers];
+                    newAns[currentIdx] = i;
+                    setAssessmentAnswers(newAns);
+                  }}
+                >
+                  <Text style={styles.assessOptionText}>{opt}</Text>
+                  <Text style={styles.assessOptionUrdu}>{q.optionsUrdu[i]}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+            <TouchableOpacity
+              style={[styles.assessNextBtn, assessmentAnswers[currentIdx] === undefined && { opacity: 0.4 }]}
+              disabled={assessmentAnswers[currentIdx] === undefined}
+              activeOpacity={0.8}
+              onPress={() => { LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut); setAssessmentAnswers([...assessmentAnswers]); }}
+            >
+              <Text style={styles.assessNextText}>{currentIdx === questions.length - 1 ? 'Submit' : 'Next →'}</Text>
+            </TouchableOpacity>
+          </ScrollView>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  // === HUB ===
+  const totalCompleted = completedModules.size + completedDetectives.size;
+  const totalPossible = LEARNING_MODULES.length + DETECTIVE_SCENARIOS.length;
 
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.content}
-      showsVerticalScrollIndicator={false}
-    >
-      {/* Security Tip of the Day */}
-      <View style={styles.tipBanner}>
-        <View style={styles.tipHeader}>
-          <Text style={styles.tipIcon}>💡</Text>
-          <View>
-            <Text style={styles.tipTitle}>Security Tip of the Day</Text>
-            <Text style={styles.tipCategory}>{todayTip.category}</Text>
+    <SafeAreaView style={styles.safe}>
+      <ScrollView style={styles.container} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        {/* Header with level + points */}
+        <View style={styles.hubHeader}>
+          <View style={styles.hubHeaderLeft}>
+            <Text style={styles.hubLevelIcon}>{level.icon}</Text>
+            <View>
+              <Text style={styles.hubLevelName}>{level.name}</Text>
+              <Text style={styles.hubLevelUrdu}>{level.nameUrdu}</Text>
+            </View>
+          </View>
+          <View style={styles.hubHeaderRight}>
+            <View style={styles.pointsBadge}>
+              <Text style={styles.pointsValue}>{totalPoints}</Text>
+              <Text style={styles.pointsLabel}>PTS</Text>
+            </View>
+            {streak > 1 && (
+              <View style={styles.streakBadge}>
+                <Text style={styles.streakIcon}>🔥</Text>
+                <Text style={styles.streakText}>{streak}</Text>
+              </View>
+            )}
           </View>
         </View>
-        <Text style={styles.tipText}>{todayTip.tip}</Text>
-      </View>
 
-      {/* Section Header */}
-      <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>Threat Awareness Hub</Text>
-        <Text style={styles.sectionSubtitle}>
-          Tap any card to learn about common attack vectors
-        </Text>
-      </View>
+        {/* Level progress bar */}
+        {nextLevel && (
+          <View style={styles.levelProgressWrap}>
+            <Text style={styles.levelProgressLabel}>Next: {nextLevel.name} {nextLevel.icon}</Text>
+            <View style={styles.levelProgressBar}>
+              <View style={[styles.levelProgressFill, { width: `${Math.min(100, (totalPoints / nextLevel.pointsRequired) * 100)}%` }]} />
+            </View>
+            <Text style={styles.levelProgressPts}>{totalPoints} / {nextLevel.pointsRequired} pts</Text>
+          </View>
+        )}
 
-      {/* Expandable Cards */}
-      <View style={styles.cardsContainer}>
-        {threats.map((threat, index) => (
-          <ExpandableCard key={index} threat={threat} />
-        ))}
-      </View>
+        {/* Assessment Banner */}
+        {preScore === null && (
+          <TouchableOpacity style={styles.assessBanner} activeOpacity={0.8} onPress={() => startAssessment('pre')}>
+            <View style={styles.assessBannerLeft}>
+              <Text style={styles.assessBannerIcon}>📝</Text>
+              <View>
+                <Text style={styles.assessBannerTitle}>Pre-Training Test</Text>
+                <Text style={styles.assessBannerSub}>Test your current knowledge (8 questions)</Text>
+              </View>
+            </View>
+            <Text style={styles.assessBannerArrow}>→</Text>
+          </TouchableOpacity>
+        )}
+        {preScore !== null && postScore === null && (
+          <TouchableOpacity style={[styles.assessBanner, { borderColor: 'rgba(16, 185, 129, 0.3)' }]} activeOpacity={0.8} onPress={() => startAssessment('post')}>
+            <View style={styles.assessBannerLeft}>
+              <Text style={styles.assessBannerIcon}>🎓</Text>
+              <View>
+                <Text style={styles.assessBannerTitle}>Post-Training Test</Text>
+                <Text style={styles.assessBannerSub}>See how much you have improved! Pre: {preScore}%</Text>
+              </View>
+            </View>
+            <Text style={styles.assessBannerArrow}>→</Text>
+          </TouchableOpacity>
+        )}
+        {preScore !== null && postScore !== null && (
+          <View style={styles.assessmentCompleteCard}>
+            <Text style={styles.assessmentCompleteIcon}>🎓</Text>
+            <View>
+              <Text style={styles.assessmentCompleteTitle}>Assessments Complete</Text>
+              <Text style={styles.assessmentCompleteSub}>Pre: {preScore}% → Post: {postScore}% {postScore > preScore ? `(+${postScore - preScore}%)` : ''}</Text>
+            </View>
+          </View>
+        )}
 
-      {/* Bottom CTA */}
-      <View style={styles.bottomCta}>
-        <Text style={styles.bottomCtaIcon}>🎓</Text>
-        <Text style={styles.bottomCtaTitle}>Stay Informed, Stay Safe</Text>
-        <Text style={styles.bottomCtaText}>
-          Understanding social engineering tactics is your first line of defense. 
-          Use ShieldAI to analyze suspicious content in real-time.
-        </Text>
-      </View>
-    </ScrollView>
+        {/* Tab Selector */}
+        <View style={styles.tabBar}>
+          {([
+            { key: 'modules', label: 'Modules', icon: '📚' },
+            { key: 'detective', label: 'Detective', icon: '🔍' },
+            { key: 'daily', label: 'Daily', icon: '📅' },
+            { key: 'dashboard', label: 'Progress', icon: '📊' },
+          ] as { key: Tab; label: string; icon: string }[]).map(t => (
+            <TouchableOpacity
+              key={t.key}
+              style={[styles.tab, tab === t.key && styles.tabActive]}
+              onPress={() => { LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut); setTab(t.key); }}
+              activeOpacity={0.7}
+            >
+              <Text style={[styles.tabIcon, tab === t.key && styles.tabIconActive]}>{t.icon}</Text>
+              <Text style={[styles.tabLabel, tab === t.key && styles.tabLabelActive]}>{t.label}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+
+        {/* MODULES TAB */}
+        {tab === 'modules' && (
+          <View>
+            <Text style={styles.tabHeader}>Interactive Modules</Text>
+            <Text style={styles.tabSubheader}>{completedModules.size}/{LEARNING_MODULES.length} completed</Text>
+            <View style={styles.grid}>
+              {LEARNING_MODULES.map((m) => {
+                const done = completedModules.has(m.id);
+                return (
+                  <TouchableOpacity key={m.id} style={[styles.moduleCard, done && { borderColor: Colors.success, borderWidth: 1.5 }]} activeOpacity={0.8} onPress={() => startModule(m)}>
+                    {done && <View style={styles.completedBadge}><Text style={styles.completedBadgeText}>✓</Text></View>}
+                    <View style={[styles.moduleIconWrap, { backgroundColor: m.color + '20' }]}>
+                      <Text style={styles.moduleIcon}>{m.icon}</Text>
+                    </View>
+                    <Text style={styles.moduleTitle} numberOfLines={1}>{m.title}</Text>
+                    <Text style={styles.moduleTitleUrdu} numberOfLines={1}>{m.titleUrdu}</Text>
+                    <View style={styles.moduleMeta}>
+                      <View style={[styles.diffBadge, { backgroundColor: m.difficulty === 'Beginner' ? Colors.successMuted : m.difficulty === 'Intermediate' ? Colors.warningMuted : Colors.dangerMuted }]}>
+                        <Text style={[styles.diffText, { color: m.difficulty === 'Beginner' ? Colors.success : m.difficulty === 'Intermediate' ? Colors.warning : Colors.danger }]}>{m.difficulty}</Text>
+                      </View>
+                      <Text style={styles.moduleDuration}>{m.duration}</Text>
+                    </View>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+        )}
+
+        {/* DETECTIVE TAB */}
+        {tab === 'detective' && (
+          <View>
+            <Text style={styles.tabHeader}>Scam Detective</Text>
+            <Text style={styles.tabSubheader}>Tap suspicious words to identify red flags</Text>
+            <Text style={styles.tabSubheaderUrdu}>Suspicious words tap karo aur red flags dhundo</Text>
+            <View style={styles.grid}>
+              {DETECTIVE_SCENARIOS.map((s) => {
+                const done = completedDetectives.has(s.id);
+                return (
+                  <TouchableOpacity key={s.id} style={[styles.moduleCard, done && { borderColor: Colors.success, borderWidth: 1.5 }]} activeOpacity={0.8} onPress={() => startDetective(s)}>
+                    {done && <View style={styles.completedBadge}><Text style={styles.completedBadgeText}>✓</Text></View>}
+                    <View style={[styles.moduleIconWrap, { backgroundColor: (s.isScam ? Colors.danger : Colors.success) + '20' }]}>
+                      <Text style={styles.moduleIcon}>{s.icon}</Text>
+                    </View>
+                    <Text style={styles.moduleTitle} numberOfLines={1}>{s.title}</Text>
+                    <Text style={styles.moduleTitleUrdu} numberOfLines={1}>{s.titleUrdu}</Text>
+                    <View style={styles.moduleMeta}>
+                      <View style={[styles.diffBadge, { backgroundColor: s.isScam ? Colors.dangerMuted : Colors.successMuted }]}>
+                        <Text style={[styles.diffText, { color: s.isScam ? Colors.danger : Colors.success }]}>{s.isScam ? 'Scam' : 'Legit'}</Text>
+                      </View>
+                      <Text style={styles.moduleDuration}>{s.redFlags.length} flags</Text>
+                    </View>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+        )}
+
+        {/* DAILY TAB */}
+        {tab === 'daily' && (
+          <View>
+            <Text style={styles.tabHeader}>Daily Challenge</Text>
+            <Text style={styles.tabSubheader}>New challenge every day</Text>
+            <View style={styles.dailyCard}>
+              <View style={styles.dailyHeader}>
+                <Text style={styles.dailyIcon}>{daily.type === 'detective' ? '🔍' : '📱'}</Text>
+                <View>
+                  <Text style={styles.dailyTitle}>{daily.title}</Text>
+                  <Text style={styles.dailyTitleUrdu}>{daily.titleUrdu}</Text>
+                </View>
+              </View>
+              <Text style={styles.dailyDesc}>{daily.description}</Text>
+              <Text style={styles.dailyDescUrdu}>{daily.descriptionUrdu}</Text>
+              <View style={styles.dailyMeta}>
+                <View style={[styles.diffBadge, { backgroundColor: daily.difficulty === 'Beginner' ? Colors.successMuted : daily.difficulty === 'Intermediate' ? Colors.warningMuted : Colors.dangerMuted }]}>
+                  <Text style={[styles.diffText, { color: daily.difficulty === 'Beginner' ? Colors.success : daily.difficulty === 'Intermediate' ? Colors.warning : Colors.danger }]}>{daily.difficulty}</Text>
+                </View>
+                <Text style={styles.dailyPoints}>+{daily.points} pts</Text>
+              </View>
+              <TouchableOpacity style={styles.dailyStartBtn} activeOpacity={0.8} onPress={() => {
+                if (daily.type === 'detective') {
+                  const sc = DETECTIVE_SCENARIOS.find(s => s.id === daily.scenarioId);
+                  if (sc) startDetective(sc);
+                } else {
+                  const mod = LEARNING_MODULES.find(m => m.id === daily.scenarioId);
+                  if (mod) startModule(mod);
+                }
+              }}>
+                <Text style={styles.dailyStartText}>Start Challenge →</Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* This week's challenges */}
+            <Text style={styles.weekHeader}>This Week</Text>
+            {DAILY_CHALLENGES.map((dc) => (
+              <View key={dc.id} style={styles.weekItem}>
+                <Text style={styles.weekIcon}>{dc.type === 'detective' ? '🔍' : '📱'}</Text>
+                <View style={styles.weekContent}>
+                  <Text style={styles.weekTitle}>{dc.title}</Text>
+                  <Text style={styles.weekPts}>+{dc.points} pts</Text>
+                </View>
+              </View>
+            ))}
+          </View>
+        )}
+
+        {/* DASHBOARD TAB */}
+        {tab === 'dashboard' && (
+          <View>
+            <Text style={styles.tabHeader}>Your Progress</Text>
+            <Text style={styles.tabSubheader}>{totalCompleted} / {totalPossible} activities completed</Text>
+
+            {/* Overall progress */}
+            <View style={styles.dashCard}>
+              <Text style={styles.dashCardTitle}>Overall Progress</Text>
+              <View style={styles.dashProgressTrack}>
+                <View style={[styles.dashProgressFill, { width: `${(totalCompleted / totalPossible) * 100}%` }]} />
+              </View>
+              <Text style={styles.dashProgressPct}>{Math.round((totalCompleted / totalPossible) * 100)}%</Text>
+            </View>
+
+            {/* Category Proficiency */}
+            <Text style={styles.dashSectionTitle}>Category Proficiency</Text>
+            <View style={styles.dashCard}>
+              {Object.keys(categoryStats).length === 0 ? (
+                <Text style={styles.dashEmptyText}>Complete activities to see your category scores</Text>
+              ) : (
+                Object.entries(categoryStats).map(([cat, stats]) => {
+                  const pct = stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 0;
+                  return (
+                    <View key={cat} style={styles.catRow}>
+                      <Text style={styles.catName}>{cat}</Text>
+                      <View style={styles.catBarWrap}>
+                        <View style={[styles.catBarFill, { width: `${pct}%`, backgroundColor: pct >= 70 ? Colors.success : pct >= 40 ? Colors.warning : Colors.danger }]} />
+                      </View>
+                      <Text style={styles.catPct}>{pct}%</Text>
+                    </View>
+                  );
+                })
+              )}
+            </View>
+
+            {/* Assessment scores */}
+            {(preScore !== null || postScore !== null) && (
+              <View>
+                <Text style={styles.dashSectionTitle}>Assessment Scores</Text>
+                <View style={styles.assessScoreRow}>
+                  {preScore !== null && (
+                    <View style={styles.assessScoreCard}>
+                      <Text style={styles.assessScoreLabel}>Pre-Test</Text>
+                      <Text style={styles.assessScoreValue}>{preScore}%</Text>
+                    </View>
+                  )}
+                  {postScore !== null && (
+                    <View style={styles.assessScoreCard}>
+                      <Text style={styles.assessScoreLabel}>Post-Test</Text>
+                      <Text style={styles.assessScoreValue}>{postScore}%</Text>
+                    </View>
+                  )}
+                  {preScore !== null && postScore !== null && (
+                    <View style={[styles.assessScoreCard, { backgroundColor: postScore > preScore ? Colors.successMuted : Colors.warningMuted }]}>
+                      <Text style={styles.assessScoreLabel}>Change</Text>
+                      <Text style={[styles.assessScoreValue, { color: postScore > preScore ? Colors.success : Colors.warning }]}>
+                        {postScore > preScore ? '+' : ''}{postScore - preScore}%
+                      </Text>
+                    </View>
+                  )}
+                </View>
+              </View>
+            )}
+
+            {/* Badges */}
+            <Text style={styles.dashSectionTitle}>Badges ({badgesEarned.size}/{BADGES.length})</Text>
+            <View style={styles.badgesGrid}>
+              {BADGES.map(b => {
+                const earned = badgesEarned.has(b.id);
+                return (
+                  <View key={b.id} style={[styles.badgeCard, !earned && { opacity: 0.3 }]}>
+                    <Text style={styles.badgeIcon}>{b.icon}</Text>
+                    <Text style={styles.badgeName} numberOfLines={1}>{b.name}</Text>
+                    <Text style={styles.badgePts}>+{b.points}</Text>
+                    {earned && <Text style={styles.badgeEarned}>✓</Text>}
+                  </View>
+                );
+              })}
+            </View>
+
+            {/* Stats */}
+            <View style={styles.statsFooter}>
+              <View style={styles.statItem}><Text style={styles.statValue}>{completedModules.size}</Text><Text style={styles.statLabel}>Modules</Text></View>
+              <View style={styles.statDivider} />
+              <View style={styles.statItem}><Text style={styles.statValue}>{completedDetectives.size}</Text><Text style={styles.statLabel}>Detective</Text></View>
+              <View style={styles.statDivider} />
+              <View style={styles.statItem}><Text style={styles.statValue}>{badgesEarned.size}</Text><Text style={styles.statLabel}>Badges</Text></View>
+              <View style={styles.statDivider} />
+              <View style={styles.statItem}><Text style={styles.statValue}>{totalPoints}</Text><Text style={styles.statLabel}>Points</Text></View>
+            </View>
+          </View>
+        )}
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.bg.primary,
-  },
-  content: {
-    padding: Spacing.lg,
-    paddingBottom: Spacing.xxl + Spacing.lg,
-  },
-  // Tip Banner
-  tipBanner: {
-    backgroundColor: Colors.accent.secondaryMuted,
-    borderRadius: BorderRadius.lg,
-    padding: Spacing.lg,
-    borderWidth: 1,
-    borderColor: 'rgba(59, 130, 246, 0.3)',
-    marginBottom: Spacing.lg,
-  },
-  tipHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm + 4,
-    marginBottom: Spacing.md,
-  },
-  tipIcon: {
-    fontSize: 28,
-  },
-  tipTitle: {
-    fontSize: FontSize.md,
-    fontWeight: '700',
-    color: Colors.accent.secondary,
-  },
-  tipCategory: {
-    fontSize: FontSize.xs,
-    color: Colors.text.muted,
-    marginTop: 2,
-  },
-  tipText: {
-    fontSize: FontSize.md,
-    color: Colors.text.primary,
-    lineHeight: 24,
-  },
-  // Section Header
-  sectionHeader: {
-    marginBottom: Spacing.lg,
-  },
-  sectionTitle: {
-    fontSize: FontSize.xl,
-    fontWeight: '700',
-    color: Colors.text.primary,
-    marginBottom: Spacing.xs,
-  },
-  sectionSubtitle: {
-    fontSize: FontSize.sm,
-    color: Colors.text.secondary,
-  },
-  // Cards
-  cardsContainer: {
-    gap: Spacing.sm + 4,
-    marginBottom: Spacing.lg,
-  },
-  card: {
-    backgroundColor: Colors.bg.card,
-    borderRadius: BorderRadius.md,
-    padding: Spacing.md,
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  cardHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm + 4,
-  },
-  cardIconContainer: {
-    width: 44,
-    height: 44,
-    borderRadius: BorderRadius.sm,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  cardIcon: {
-    fontSize: 22,
-  },
-  cardTitleContainer: {
-    flex: 1,
-  },
-  cardTitle: {
-    fontSize: FontSize.lg,
-    fontWeight: '700',
-    color: Colors.text.primary,
-  },
-  cardSubtitle: {
-    fontSize: FontSize.xs,
-    color: Colors.text.muted,
-    marginTop: 2,
-  },
-  chevron: {
-    fontSize: 12,
-    color: Colors.text.muted,
-  },
-  // Expanded Content
-  expandedContent: {
-    marginTop: Spacing.md,
-    paddingTop: Spacing.md,
-    borderTopWidth: 1,
-    borderTopColor: Colors.border,
-  },
-  definition: {
-    fontSize: FontSize.md,
-    color: Colors.text.secondary,
-    lineHeight: 24,
-    marginBottom: Spacing.lg,
-  },
-  subsection: {
-    marginBottom: Spacing.lg,
-  },
-  subsectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-    marginBottom: Spacing.sm + 4,
-  },
-  subsectionIcon: {
-    fontSize: 16,
-  },
-  subsectionTitle: {
-    fontSize: FontSize.md,
-    fontWeight: '700',
-    color: Colors.text.primary,
-  },
-  bulletItem: {
-    flexDirection: 'row',
-    gap: Spacing.sm + 4,
-    marginBottom: Spacing.sm,
-    paddingRight: Spacing.sm,
-  },
-  bulletDot: {
-    width: 6,
-    height: 6,
-    borderRadius: BorderRadius.full,
-    marginTop: 7,
-  },
-  bulletText: {
-    flex: 1,
-    fontSize: FontSize.sm,
-    color: Colors.text.secondary,
-    lineHeight: 20,
-  },
-  exampleCard: {
-    backgroundColor: Colors.bg.elevated,
-    borderRadius: BorderRadius.sm,
-    padding: Spacing.sm + 4,
-    marginBottom: Spacing.sm,
-    borderLeftWidth: 3,
-    borderLeftColor: Colors.warning,
-  },
-  exampleText: {
-    fontSize: FontSize.sm,
-    color: Colors.text.secondary,
-    lineHeight: 20,
-    fontStyle: 'italic',
-  },
-  // Bottom CTA
-  bottomCta: {
-    alignItems: 'center',
-    backgroundColor: Colors.accent.primaryMuted,
-    borderRadius: BorderRadius.lg,
-    padding: Spacing.lg,
-    borderWidth: 1,
-    borderColor: 'rgba(0, 212, 170, 0.3)',
-  },
-  bottomCtaIcon: {
-    fontSize: 32,
-    marginBottom: Spacing.sm,
-  },
-  bottomCtaTitle: {
-    fontSize: FontSize.lg,
-    fontWeight: '700',
-    color: Colors.accent.primary,
-    marginBottom: Spacing.sm,
-  },
-  bottomCtaText: {
-    fontSize: FontSize.sm,
-    color: Colors.text.secondary,
-    textAlign: 'center',
-    lineHeight: 20,
-  },
+  safe: { flex: 1, backgroundColor: Colors.bg.primary },
+  container: { flex: 1 },
+  content: { padding: 24, paddingBottom: 80 },
+  backBtn: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, marginBottom: 8 },
+  backBtnText: { fontSize: 15, color: Colors.accent.secondary, fontWeight: '600' },
+  // Hub header
+  hubHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
+  hubHeaderLeft: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  hubHeaderRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  hubLevelIcon: { fontSize: 32 },
+  hubLevelName: { fontSize: 18, fontWeight: '700', color: Colors.text.primary },
+  hubLevelUrdu: { fontSize: 13, color: Colors.text.secondary },
+  pointsBadge: { backgroundColor: Colors.accent.primaryMuted, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(0,212,170,0.3)' },
+  pointsValue: { fontSize: 16, fontWeight: '700', color: Colors.accent.primary, textAlign: 'center' },
+  pointsLabel: { fontSize: 9, color: Colors.accent.primary, textAlign: 'center' },
+  streakBadge: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: Colors.warningMuted, paddingHorizontal: 8, paddingVertical: 6, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(245,158,11,0.3)' },
+  streakIcon: { fontSize: 14 },
+  streakText: { fontSize: 13, fontWeight: '700', color: Colors.warning },
+  // Level progress
+  levelProgressWrap: { marginBottom: 16 },
+  levelProgressLabel: { fontSize: 11, color: Colors.text.muted, marginBottom: 4 },
+  levelProgressBar: { height: 6, backgroundColor: Colors.bg.elevated, borderRadius: 999, overflow: 'hidden', marginBottom: 4 },
+  levelProgressFill: { height: '100%', backgroundColor: Colors.accent.primary, borderRadius: 999 },
+  levelProgressPts: { fontSize: 10, color: Colors.text.muted },
+  // Assessment banner
+  assessBanner: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: Colors.accent.secondaryMuted, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: 'rgba(59,130,246,0.3)', marginBottom: 16 },
+  assessBannerLeft: { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 },
+  assessBannerIcon: { fontSize: 28 },
+  assessBannerTitle: { fontSize: 15, fontWeight: '700', color: Colors.text.primary },
+  assessBannerSub: { fontSize: 12, color: Colors.text.secondary, marginTop: 2 },
+  assessBannerArrow: { fontSize: 22, color: Colors.accent.secondary },
+  assessmentCompleteCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: Colors.successMuted, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: 'rgba(16,185,129,0.3)', marginBottom: 16 },
+  assessmentCompleteIcon: { fontSize: 28 },
+  assessmentCompleteTitle: { fontSize: 15, fontWeight: '700', color: Colors.success },
+  assessmentCompleteSub: { fontSize: 12, color: Colors.text.secondary, marginTop: 2 },
+  // Tabs
+  tabBar: { flexDirection: 'row', gap: 4, marginBottom: 20, backgroundColor: Colors.bg.card, borderRadius: 12, padding: 4 },
+  tab: { flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 8 },
+  tabActive: { backgroundColor: Colors.bg.elevated },
+  tabIcon: { fontSize: 18, opacity: 0.4 },
+  tabIconActive: { opacity: 1 },
+  tabLabel: { fontSize: 10, color: Colors.text.muted, marginTop: 4 },
+  tabLabelActive: { color: Colors.accent.primary, fontWeight: '600' },
+  // Tab content
+  tabHeader: { fontSize: 18, fontWeight: '700', color: Colors.text.primary, marginBottom: 4 },
+  tabSubheader: { fontSize: 13, color: Colors.text.secondary, marginBottom: 2 },
+  tabSubheaderUrdu: { fontSize: 12, color: Colors.text.muted, marginBottom: 16, fontStyle: 'italic' },
+  // Grid
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 8 },
+  moduleCard: { width: (SCREEN_W - 48 - 12) / 2, backgroundColor: Colors.bg.card, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: Colors.border, position: 'relative' },
+  completedBadge: { position: 'absolute', top: 8, right: 8, width: 22, height: 22, borderRadius: 999, backgroundColor: Colors.success, alignItems: 'center', justifyContent: 'center', zIndex: 1 },
+  completedBadgeText: { color: '#fff', fontSize: 13, fontWeight: '700' },
+  moduleIconWrap: { width: 48, height: 48, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
+  moduleIcon: { fontSize: 26 },
+  moduleTitle: { fontSize: 13, fontWeight: '700', color: Colors.text.primary, marginBottom: 2 },
+  moduleTitleUrdu: { fontSize: 11, color: Colors.text.muted, marginBottom: 10 },
+  moduleMeta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  diffBadge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8 },
+  diffText: { fontSize: 10, fontWeight: '600' },
+  moduleDuration: { fontSize: 10, color: Colors.text.muted },
+  // Scenario
+  scenarioLabel: { fontSize: 15, fontWeight: '600', color: Colors.text.secondary, marginBottom: 16 },
+  phoneSim: { backgroundColor: Colors.bg.card, borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: Colors.border, marginBottom: 28 },
+  phoneSimHeader: { flexDirection: 'row', justifyContent: 'space-between', padding: 12, backgroundColor: Colors.bg.elevated, borderBottomWidth: 1, borderBottomColor: Colors.border },
+  phoneSimType: { fontSize: 12, fontWeight: '600', color: Colors.text.secondary },
+  phoneSimTime: { fontSize: 11, color: Colors.text.muted },
+  phoneSimBody: { padding: 16 },
+  phoneSimSender: { fontSize: 15, fontWeight: '700', color: Colors.text.primary, marginBottom: 8 },
+  messageBubble: { backgroundColor: 'rgba(59,130,246,0.15)', borderRadius: 12, padding: 16, borderLeftWidth: 3, borderLeftColor: Colors.accent.secondary },
+  messageText: { fontSize: 15, color: Colors.text.primary, lineHeight: 22 },
+  choicePrompt: { fontSize: 18, fontWeight: '700', color: Colors.text.primary, marginBottom: 2 },
+  choicePromptUrdu: { fontSize: 15, color: Colors.text.secondary, marginBottom: 16 },
+  choicesContainer: { gap: 10 },
+  choiceButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: Colors.bg.card, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: Colors.border, gap: 16 },
+  choiceIcon: { fontSize: 24 },
+  choiceTextWrap: { flex: 1 },
+  choiceText: { fontSize: 15, color: Colors.text.primary, fontWeight: '500', lineHeight: 20 },
+  choiceTextUrdu: { fontSize: 13, color: Colors.text.muted, marginTop: 2 },
+  choiceArrow: { fontSize: 20, color: Colors.text.muted },
+  // Feedback
+  feedbackIconBig: { width: 72, height: 72, borderRadius: 24, alignItems: 'center', justifyContent: 'center', marginBottom: 24 },
+  feedbackIconText: { fontSize: 36 },
+  feedbackLabel: { fontSize: 28, fontWeight: '800', textAlign: 'center' },
+  feedbackLabelUrdu: { fontSize: 18, color: Colors.text.secondary, marginTop: 4, marginBottom: 24 },
+  feedbackChoiceCard: { backgroundColor: Colors.bg.card, borderRadius: 12, padding: 16, width: '100%', borderWidth: 1, borderColor: Colors.border, marginBottom: 24, alignItems: 'center' },
+  feedbackChoiceIcon: { fontSize: 28, marginBottom: 4 },
+  feedbackChoiceText: { fontSize: 15, color: Colors.text.primary, textAlign: 'center', fontWeight: '500' },
+  consequenceCard: { borderRadius: 16, padding: 24, width: '100%', borderWidth: 1, marginBottom: 32 },
+  consequenceHeader: { fontSize: 15, fontWeight: '700', color: Colors.text.primary, marginBottom: 8 },
+  consequenceText: { fontSize: 15, color: Colors.text.primary, lineHeight: 22 },
+  consequenceDivider: { height: 1, backgroundColor: Colors.border, marginVertical: 16 },
+  consequenceUrdu: { fontSize: 13, color: Colors.text.secondary, lineHeight: 20, fontStyle: 'italic' },
+  feedbackContinueBtn: { paddingHorizontal: 32, paddingVertical: 18, borderRadius: 16, width: '100%', alignItems: 'center' },
+  feedbackContinueText: { fontSize: 18, fontWeight: '700', color: '#fff' },
+  // Takeaways
+  takeawayHeader: { alignItems: 'center', marginTop: 24, marginBottom: 32 },
+  takeawayIcon: { fontSize: 40, marginBottom: 8 },
+  takeawayTitle: { fontSize: 22, fontWeight: '700', color: Colors.text.primary },
+  takeawayTitleUrdu: { fontSize: 15, color: Colors.text.secondary, marginTop: 2 },
+  takeawayList: { gap: 12, marginBottom: 32 },
+  takeawayItem: { flexDirection: 'row', alignItems: 'center', gap: 16, backgroundColor: Colors.bg.card, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: Colors.border },
+  takeawayItemIcon: { width: 40, height: 40, borderRadius: 8, backgroundColor: 'rgba(0,212,170,0.15)', alignItems: 'center', justifyContent: 'center' },
+  takeawayItemIconText: { fontSize: 20 },
+  takeawayItemText: { flex: 1 },
+  takeawayItemTextEn: { fontSize: 15, color: Colors.text.primary, fontWeight: '500', lineHeight: 20 },
+  takeawayItemTextUrdu: { fontSize: 13, color: Colors.text.secondary, marginTop: 2, lineHeight: 18 },
+  impactCard: { backgroundColor: 'rgba(239,68,68,0.15)', borderRadius: 12, padding: 24, borderWidth: 1, borderColor: 'rgba(239,68,68,0.3)', marginBottom: 32 },
+  impactHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
+  impactIcon: { fontSize: 20 },
+  impactTitle: { fontSize: 15, fontWeight: '700', color: Colors.danger },
+  impactText: { fontSize: 13, color: Colors.text.primary, lineHeight: 20 },
+  impactDivider: { height: 1, backgroundColor: 'rgba(239,68,68,0.2)', marginVertical: 8 },
+  impactUrdu: { fontSize: 13, color: Colors.text.secondary, lineHeight: 20, fontStyle: 'italic' },
+  completionCard: { alignItems: 'center', backgroundColor: 'rgba(16,185,129,0.15)', borderRadius: 16, padding: 32, borderWidth: 1, borderColor: 'rgba(16,185,129,0.3)', marginBottom: 24 },
+  completionBadge: { fontSize: 48, marginBottom: 8 },
+  completionText: { fontSize: 18, fontWeight: '700', color: Colors.success },
+  doneBtn: { backgroundColor: Colors.accent.primary, paddingHorizontal: 32, paddingVertical: 18, borderRadius: 16, alignItems: 'center', marginTop: 8 },
+  doneBtnText: { fontSize: 18, fontWeight: '700', color: Colors.text.inverse },
+  // Daily
+  dailyCard: { backgroundColor: Colors.bg.card, borderRadius: 16, padding: 24, borderWidth: 1, borderColor: Colors.border, marginBottom: 24 },
+  dailyHeader: { flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 16 },
+  dailyIcon: { fontSize: 32 },
+  dailyTitle: { fontSize: 18, fontWeight: '700', color: Colors.text.primary },
+  dailyTitleUrdu: { fontSize: 14, color: Colors.text.secondary, marginTop: 2 },
+  dailyDesc: { fontSize: 14, color: Colors.text.primary, lineHeight: 20, marginBottom: 4 },
+  dailyDescUrdu: { fontSize: 13, color: Colors.text.secondary, lineHeight: 18, fontStyle: 'italic', marginBottom: 16 },
+  dailyMeta: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 },
+  dailyPoints: { fontSize: 14, fontWeight: '700', color: Colors.accent.primary },
+  dailyStartBtn: { backgroundColor: Colors.accent.primary, paddingVertical: 16, borderRadius: 16, alignItems: 'center' },
+  dailyStartText: { fontSize: 16, fontWeight: '700', color: Colors.text.inverse },
+  weekHeader: { fontSize: 15, fontWeight: '700', color: Colors.text.primary, marginBottom: 12 },
+  weekItem: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: Colors.border },
+  weekIcon: { fontSize: 20 },
+  weekContent: { flex: 1, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  weekTitle: { fontSize: 14, color: Colors.text.primary, flex: 1 },
+  weekPts: { fontSize: 12, color: Colors.accent.primary, fontWeight: '600' },
+  // Dashboard
+  dashCard: { backgroundColor: Colors.bg.card, borderRadius: 12, padding: 20, borderWidth: 1, borderColor: Colors.border, marginBottom: 20 },
+  dashCardTitle: { fontSize: 14, fontWeight: '600', color: Colors.text.primary, marginBottom: 12 },
+  dashProgressTrack: { height: 8, backgroundColor: Colors.bg.elevated, borderRadius: 999, overflow: 'hidden', marginBottom: 8 },
+  dashProgressFill: { height: '100%', backgroundColor: Colors.accent.primary, borderRadius: 999 },
+  dashProgressPct: { fontSize: 12, color: Colors.text.muted, textAlign: 'right' },
+  dashSectionTitle: { fontSize: 16, fontWeight: '700', color: Colors.text.primary, marginBottom: 12 },
+  dashEmptyText: { fontSize: 13, color: Colors.text.muted, textAlign: 'center', paddingVertical: 20 },
+  catRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },
+  catName: { fontSize: 13, color: Colors.text.secondary, width: 110 },
+  catBarWrap: { flex: 1, height: 8, backgroundColor: Colors.bg.elevated, borderRadius: 999, overflow: 'hidden' },
+  catBarFill: { height: '100%', borderRadius: 999 },
+  catPct: { fontSize: 12, color: Colors.text.muted, width: 36, textAlign: 'right' },
+  assessScoreRow: { flexDirection: 'row', gap: 12, marginBottom: 20 },
+  assessScoreCard: { flex: 1, backgroundColor: Colors.bg.card, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: Colors.border, alignItems: 'center' },
+  assessScoreLabel: { fontSize: 11, color: Colors.text.muted, marginBottom: 4 },
+  assessScoreValue: { fontSize: 24, fontWeight: '700', color: Colors.text.primary },
+  badgesGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 24 },
+  badgeCard: { width: (SCREEN_W - 48 - 16) / 3, backgroundColor: Colors.bg.card, borderRadius: 12, padding: 12, borderWidth: 1, borderColor: Colors.border, alignItems: 'center', position: 'relative' },
+  badgeIcon: { fontSize: 24, marginBottom: 6 },
+  badgeName: { fontSize: 10, color: Colors.text.primary, fontWeight: '600', textAlign: 'center', marginBottom: 2 },
+  badgePts: { fontSize: 9, color: Colors.text.muted },
+  badgeEarned: { position: 'absolute', top: 6, right: 6, fontSize: 12, color: Colors.success },
+  // Stats footer
+  statsFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: 16, padding: 20, backgroundColor: Colors.bg.card, borderRadius: 12, borderWidth: 1, borderColor: Colors.border },
+  statItem: { alignItems: 'center', flex: 1 },
+  statValue: { fontSize: 20, fontWeight: '700', color: Colors.accent.primary },
+  statLabel: { fontSize: 10, color: Colors.text.muted, marginTop: 2 },
+  statDivider: { width: 1, height: 28, backgroundColor: Colors.border },
+  // Intro
+  introWrap: { alignItems: 'center', paddingTop: 32 },
+  introIconBig: { width: 80, height: 80, borderRadius: 24, alignItems: 'center', justifyContent: 'center', marginBottom: 24 },
+  introIconText: { fontSize: 40 },
+  introTitle: { fontSize: 28, fontWeight: '700', color: Colors.text.primary, textAlign: 'center' },
+  introTitleUrdu: { fontSize: 15, color: Colors.text.secondary, marginTop: 4, textAlign: 'center' },
+  introMetaRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 16, marginBottom: 24 },
+  introDuration: { fontSize: 13, color: Colors.text.muted },
+  introLearnCard: { backgroundColor: Colors.bg.card, borderRadius: 12, padding: 24, width: '100%', borderWidth: 1, borderColor: Colors.border, marginBottom: 32 },
+  introLearnLabel: { fontSize: 11, fontWeight: '600', color: Colors.accent.secondary, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 8 },
+  introLearnText: { fontSize: 15, color: Colors.text.primary, lineHeight: 22 },
+  introLearnUrdu: { fontSize: 13, color: Colors.text.secondary, lineHeight: 20, marginTop: 8, fontStyle: 'italic' },
+  introStartBtn: { backgroundColor: Colors.accent.primary, paddingHorizontal: 32, paddingVertical: 20, borderRadius: 16, width: '100%', alignItems: 'center' },
+  introStartText: { fontSize: 18, fontWeight: '700', color: Colors.text.inverse },
+  // Assessment
+  assessProgress: { marginBottom: 20 },
+  assessProgressText: { fontSize: 12, color: Colors.text.muted, marginBottom: 6 },
+  assessProgressBar: { height: 4, backgroundColor: Colors.bg.elevated, borderRadius: 999, overflow: 'hidden' },
+  assessProgressFill: { height: '100%', backgroundColor: Colors.accent.primary, borderRadius: 999 },
+  assessCategoryBadge: { alignSelf: 'flex-start', backgroundColor: Colors.accent.secondaryMuted, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8, marginBottom: 16 },
+  assessCategoryText: { fontSize: 11, fontWeight: '600', color: Colors.accent.secondary },
+  assessQuestion: { fontSize: 17, fontWeight: '600', color: Colors.text.primary, lineHeight: 24, marginBottom: 8 },
+  assessQuestionUrdu: { fontSize: 14, color: Colors.text.secondary, lineHeight: 20, marginBottom: 24, fontStyle: 'italic' },
+  assessOptions: { gap: 10, marginBottom: 24 },
+  assessOptionBtn: { backgroundColor: Colors.bg.card, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: Colors.border },
+  assessOptionText: { fontSize: 15, color: Colors.text.primary, lineHeight: 20 },
+  assessOptionUrdu: { fontSize: 13, color: Colors.text.muted, marginTop: 4, fontStyle: 'italic' },
+  assessNextBtn: { backgroundColor: Colors.accent.primary, paddingVertical: 16, borderRadius: 16, alignItems: 'center' },
+  assessNextText: { fontSize: 16, fontWeight: '700', color: Colors.text.inverse },
+  // Assessment result
+  assessmentResultWrap: { alignItems: 'center', paddingTop: 48 },
+  assessmentResultIcon: { fontSize: 48, marginBottom: 16 },
+  assessmentResultTitle: { fontSize: 24, fontWeight: '700', color: Colors.text.primary, marginBottom: 16 },
+  assessmentScore: { fontSize: 48, fontWeight: '800', color: Colors.accent.primary, marginBottom: 8 },
+  assessmentCorrect: { fontSize: 14, color: Colors.text.secondary, marginBottom: 24 },
+  improvementCard: { borderRadius: 12, padding: 16, borderWidth: 1, marginBottom: 32, width: '100%', alignItems: 'center' },
+  improvementLabel: { fontSize: 12, color: Colors.text.muted, marginBottom: 4 },
+  improvementValue: { fontSize: 18, fontWeight: '700' },
 });
