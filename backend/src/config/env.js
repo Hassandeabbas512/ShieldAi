@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 
 /**
  * Environment configuration module.
@@ -37,6 +37,8 @@ const env = {
   AWS_SECRET_ACCESS_KEY: process.env.AWS_SECRET_ACCESS_KEY || '',
   BEDROCK_MODEL_ID: process.env.BEDROCK_MODEL_ID || '',
   BEDROCK_MOCK,
+  SHIELDAI_URL: process.env.SHIELDAI_URL || '',
+  SHIELD_API_KEY: process.env.SHIELD_API_KEY || '',
   CORS_ORIGINS: process.env.CORS_ORIGINS || '*',
 };
 
