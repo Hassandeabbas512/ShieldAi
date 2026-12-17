@@ -1,123 +1,89 @@
-﻿/**
- * Analytics view (additive route).
- *
- * Reads the same existing mocks the Dashboard uses (dashboardStats,
- * historyData) and renders aggregate views. No API, state, or handler
- * changes — display-only, with safe fallbacks on every field.
+/**
+ * Analytics: a plain summary of the checks saved on this phone.
+ * Uses only real data from the on-device history (no sample numbers).
  */
-
-import React, { useMemo } from 'react';
-import { View, Text, StyleSheet, ScrollView, SafeAreaView } from 'react-native';
+import React, { useCallback, useState } from 'react';
+import { View, Text, StyleSheet, ScrollView, SafeAreaView, TouchableOpacity } from 'react-native';
+import { useRouter, useFocusEffect } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import { Colors, Spacing, FontSize, BorderRadius, Shadow } from '../../src/theme/colors';
-import { StatCard } from '../../src/components/StatCard';
-import { dashboardStats, recentActivity } from '../../src/mocks/dashboardStats';
-import { historyData } from '../../src/mocks/historyData';
+import { ThreatBadge } from '../../src/components/ThreatBadge';
+import { loadHistory, type HistoryEntry } from '../../src/services/historyStore';
 
-const THREAT_LABELS: Record<string, { label: string; color: string; muted: string }> = {
-  high: { label: 'High Risk', color: Colors.danger, muted: Colors.dangerMuted },
-  medium: { label: 'Medium', color: Colors.warning, muted: Colors.warningMuted },
-  low: { label: 'Safe', color: Colors.success, muted: Colors.successMuted },
-};
+type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
-const CHANNEL_LABELS: Record<string, string> = {
-  text: 'Text',
-  screenshot: 'Screenshot',
-  image: 'Screenshot',
-  audio: 'Audio',
-  url: 'URL',
-};
+const CHANNELS: { key: string; label: string; icon: IconName }[] = [
+  { key: 'text', label: 'Messages', icon: 'chatbubble-ellipses-outline' },
+  { key: 'screenshot', label: 'Screenshots', icon: 'image-outline' },
+  { key: 'audio', label: 'Call recordings', icon: 'call-outline' },
+];
 
 export default function AnalyticsScreen() {
-  const threatCounts = useMemo(() => {
-    const counts: Record<string, number> = { high: 0, medium: 0, low: 0 };
-    (historyData ?? []).forEach((item) => {
-      const level = item?.threatLevel ?? 'low';
-      counts[level] = (counts[level] ?? 0) + 1;
-    });
-    return counts;
-  }, []);
+  const router = useRouter();
+  const [history, setHistory] = useState<HistoryEntry[]>([]);
 
-  const channelCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
-    (historyData ?? []).forEach((item) => {
-      const type = item?.inputType ?? 'unknown';
-      counts[type] = (counts[type] ?? 0) + 1;
-    });
-    return Object.entries(counts).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0));
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      loadHistory().then((list) => {
+        if (active) setHistory([...list]);
+      });
+      return () => {
+        active = false;
+      };
+    }, []),
+  );
 
-  const totalScans = historyData?.length ?? 0;
+  const countFor = (key: string) => history.filter((h) => h.inputType === key).length;
+  const total = history.length;
 
   return (
     <SafeAreaView style={styles.safe}>
       <ScrollView style={styles.container} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Text style={styles.title}>Analytics</Text>
-        <Text style={styles.subtitle}>A summary of everything you have checked</Text>
+        <Text style={styles.subtitle}>
+          {total === 0
+            ? 'Nothing to show yet. Run a check and it will be counted here.'
+            : `You have run ${total} ${total === 1 ? 'check' : 'checks'} on this phone.`}
+        </Text>
 
-        <View style={styles.statsRow}>
-          <StatCard
-            title="Total checks"
-            value={dashboardStats?.totalAnalyses ?? totalScans}
-            color={Colors.text.primary}
-          />
-          <View style={{ width: Spacing.sm }} />
-          <StatCard
-            title="High risk"
-            value={dashboardStats?.highRisk ?? threatCounts.high ?? 0}
-            color={Colors.danger}
-          />
-          <View style={{ width: Spacing.sm }} />
-          <StatCard
-            title="Safe rate"
-            value={`${dashboardStats?.safePercentage ?? 0}%`}
-            color={Colors.success}
-          />
-        </View>
-
-        {/* Threat level distribution */}
-        <Text style={styles.sectionTitle}>Risk levels</Text>
-        <View style={styles.card}>
-          {Object.entries(threatCounts).map(([level, count]) => {
-            const meta = THREAT_LABELS[level] ?? THREAT_LABELS.low;
-            const pct = totalScans > 0 ? Math.round(((count ?? 0) / totalScans) * 100) : 0;
-            return (
-              <View key={level} style={styles.barRow}>
-                <Text style={[styles.barLabel, { color: meta.color }]}>{meta.label}</Text>
-                <View style={styles.barTrack}>
-                  <View style={[styles.barFill, { width: `${pct}%`, backgroundColor: meta.color }]} />
-                </View>
-                <Text style={styles.barValue}>{count ?? 0}</Text>
-              </View>
-            );
-          })}
-        </View>
-
-        {/* Channel mix */}
         <Text style={styles.sectionTitle}>Checks by type</Text>
         <View style={styles.card}>
-          {channelCounts.length === 0 && (
-            <Text style={styles.emptyText}>No scans recorded yet.</Text>
-          )}
-          {channelCounts.map(([type, count]) => (
-            <View key={type} style={styles.chipRow}>
-              <Text style={styles.chipLabel}>{CHANNEL_LABELS[type] ?? type}</Text>
-              <Text style={styles.chipValue}>{count ?? 0} scans</Text>
+          {CHANNELS.map((c, i) => (
+            <View key={c.key}>
+              {i > 0 && <View style={styles.divider} />}
+              <View style={styles.row}>
+                <View style={styles.rowIcon}>
+                  <Ionicons name={c.icon} size={18} color={Colors.text.primary} />
+                </View>
+                <Text style={styles.rowLabel}>{c.label}</Text>
+                <Text style={styles.rowValue}>{countFor(c.key)}</Text>
+              </View>
             </View>
           ))}
         </View>
 
-        {/* Recent activity summary */}
         <Text style={styles.sectionTitle}>Recent checks</Text>
         <View style={styles.card}>
-          {(recentActivity ?? []).slice(0, 5).map((item, i) => (
-            <View key={item?.id ?? i} style={styles.activityRow}>
-              <View style={styles.activityDot} />
-              <Text style={styles.activityText} numberOfLines={1}>
-                {item?.summary ?? 'Scan'}
-              </Text>
-              <Text style={styles.activityDate}>
-                {item?.date ? new Date(item.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''}
-              </Text>
+          {history.length === 0 && <Text style={styles.emptyText}>No checks yet.</Text>}
+          {history.slice(0, 5).map((item, i) => (
+            <View key={item.id}>
+              {i > 0 && <View style={styles.divider} />}
+              <TouchableOpacity
+                style={styles.recentRow}
+                activeOpacity={0.7}
+                onPress={() => router.push({ pathname: '/result', params: { id: item.id } })}
+              >
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.recentText} numberOfLines={1}>{item.summary || item.attackType}</Text>
+                  <Text style={styles.recentDate}>
+                    {item.timestamp
+                      ? new Date(item.timestamp).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+                      : ''}
+                  </Text>
+                </View>
+                <ThreatBadge level={item.threatLevel} size="sm" />
+              </TouchableOpacity>
             </View>
           ))}
         </View>
@@ -129,29 +95,31 @@ export default function AnalyticsScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: Colors.bg.primary },
   container: { flex: 1 },
-  content: { padding: Spacing.md + 4, paddingBottom: Spacing.xl },
+  content: { padding: Spacing.md, paddingBottom: Spacing.xl },
   title: { fontSize: FontSize.xl, fontWeight: '700', color: Colors.text.primary, marginTop: Spacing.sm },
-  subtitle: { fontSize: FontSize.sm, color: Colors.text.secondary, marginTop: 2, marginBottom: Spacing.lg },
-  statsRow: { flexDirection: 'row', marginBottom: Spacing.lg },
-  sectionTitle: { fontSize: FontSize.md, fontWeight: '700', color: Colors.text.primary, marginBottom: Spacing.sm + 2 },
+  subtitle: { fontSize: FontSize.sm, color: Colors.text.secondary, marginTop: 4, marginBottom: Spacing.lg, lineHeight: 19 },
+  sectionTitle: { fontSize: FontSize.md, fontWeight: '700', color: Colors.text.primary, marginBottom: Spacing.sm },
   card: {
     backgroundColor: Colors.bg.card,
     borderRadius: BorderRadius.lg,
-    padding: Spacing.md,
+    paddingHorizontal: Spacing.md,
     marginBottom: Spacing.lg,
     ...Shadow.card,
   },
-  barRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.sm },
-  barLabel: { width: 84, fontSize: FontSize.sm, fontWeight: '700' },
-  barTrack: { flex: 1, height: 10, borderRadius: BorderRadius.full, backgroundColor: Colors.bg.elevated, overflow: 'hidden' },
-  barFill: { height: '100%', borderRadius: BorderRadius.full },
-  barValue: { width: 32, textAlign: 'right', fontSize: FontSize.sm, fontWeight: '700', color: Colors.text.primary },
-  chipRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: Spacing.sm + 4, borderBottomWidth: 1, borderBottomColor: Colors.border },
-  chipLabel: { fontSize: FontSize.md, color: Colors.text.primary, fontWeight: '600' },
-  chipValue: { fontSize: FontSize.xs, color: Colors.text.secondary, fontWeight: '600', backgroundColor: Colors.bg.elevated, paddingHorizontal: Spacing.sm + 2, paddingVertical: 4, borderRadius: BorderRadius.full, overflow: 'hidden' },
-  activityRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.sm + 2 },
-  activityDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: Colors.text.muted },
-  activityText: { flex: 1, fontSize: FontSize.sm, color: Colors.text.primary },
-  activityDate: { fontSize: FontSize.xs, color: Colors.text.muted },
-  emptyText: { fontSize: FontSize.sm, color: Colors.text.muted, textAlign: 'center', paddingVertical: Spacing.md },
+  divider: { height: 1, backgroundColor: Colors.border },
+  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm + 4, paddingVertical: Spacing.sm + 4 },
+  rowIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: 9,
+    backgroundColor: Colors.bg.elevated,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  rowLabel: { flex: 1, fontSize: FontSize.md, color: Colors.text.primary },
+  rowValue: { fontSize: FontSize.md, fontWeight: '600', color: Colors.text.primary },
+  recentRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.sm + 4 },
+  recentText: { fontSize: FontSize.sm, color: Colors.text.primary, fontWeight: '500' },
+  recentDate: { fontSize: FontSize.xs, color: Colors.text.muted, marginTop: 2 },
+  emptyText: { fontSize: FontSize.sm, color: Colors.text.muted, paddingVertical: Spacing.md },
 });

@@ -1,66 +1,83 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { Colors, Spacing, FontSize, BorderRadius } from '../theme/colors';
+import { Colors, FontSize } from '../theme/colors';
 
 interface ThreatBadgeProps {
   level: 'high' | 'medium' | 'low';
   size?: 'sm' | 'md' | 'lg';
 }
 
-const threatConfig = {
-  high: {
-    label: 'High risk',
-    color: Colors.danger,
-    bgColor: Colors.dangerMuted,
-  },
-  medium: {
-    label: 'Medium risk',
-    color: Colors.warning,
-    bgColor: Colors.warningMuted,
-  },
-  low: {
-    label: 'Low risk',
-    color: Colors.success,
-    bgColor: Colors.successMuted,
-  },
+/**
+ * Small monochrome tag for lists:
+ *  - Scam: solid black
+ *  - Suspicious: black outline
+ *  - Safe: light outline, grey text
+ */
+const threatConfig: Record<'high' | 'medium' | 'low', { label: string }> = {
+  high: { label: 'Scam' },
+  medium: { label: 'Suspicious' },
+  low: { label: 'Safe' },
 };
 
 export const ThreatBadge: React.FC<ThreatBadgeProps> = ({ level, size = 'md' }) => {
   const config = threatConfig[level] ?? threatConfig.low;
-  const fontSize = size === 'sm' ? FontSize.xs : size === 'lg' ? FontSize.md : FontSize.sm;
-  const paddingH = size === 'sm' ? Spacing.sm + 2 : size === 'lg' ? Spacing.md : Spacing.sm + 4;
-  const paddingV = size === 'sm' ? 4 : size === 'lg' ? Spacing.sm : 5;
-  const dot = size === 'lg' ? 8 : 6;
+  const fontSize = size === 'sm' ? FontSize.xs : size === 'lg' ? FontSize.sm + 1 : FontSize.xs + 1;
 
   return (
     <View
       style={[
-        styles.badge,
-        {
-          backgroundColor: config.bgColor,
-          paddingHorizontal: paddingH,
-          paddingVertical: paddingV,
-        },
+        styles.tag,
+        level === 'high' ? styles.high : level === 'medium' ? styles.medium : styles.low,
+        size === 'lg' && styles.tagLg,
       ]}
     >
-      <View style={[styles.dot, { width: dot, height: dot, backgroundColor: config.color }]} />
-      <Text style={[styles.label, { color: config.color, fontSize }]}>{config.label}</Text>
+      <Text
+        style={[
+          styles.label,
+          { fontSize },
+          level === 'high' ? styles.labelHigh : level === 'medium' ? styles.labelMedium : styles.labelLow,
+        ]}
+      >
+        {config.label}
+      </Text>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  badge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderRadius: BorderRadius.full,
+  tag: {
     alignSelf: 'flex-start',
-    gap: 6,
+    borderRadius: 4,
+    borderWidth: 1,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
   },
-  dot: {
-    borderRadius: BorderRadius.full,
+  tagLg: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  high: {
+    backgroundColor: Colors.accent.primary,
+    borderColor: Colors.accent.primary,
+  },
+  medium: {
+    backgroundColor: Colors.bg.card,
+    borderColor: Colors.accent.primary,
+  },
+  low: {
+    backgroundColor: Colors.bg.card,
+    borderColor: Colors.border,
   },
   label: {
-    fontWeight: '700',
+    fontWeight: '600',
+  },
+  labelHigh: {
+    color: Colors.text.inverse,
+  },
+  labelMedium: {
+    color: Colors.text.primary,
+  },
+  labelLow: {
+    color: Colors.text.secondary,
   },
 });

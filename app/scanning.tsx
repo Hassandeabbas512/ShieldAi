@@ -19,6 +19,7 @@ import {
 } from '../src/services/apiService';
 import { AnalysisResult } from '../src/mocks/analysisResult';
 import { setLastAnalysis } from '../src/services/lastAnalysis';
+import { addToHistory } from '../src/services/historyStore';
 
 const scanSteps = [
   { text: 'Sending content securely' },
@@ -195,6 +196,8 @@ export default function ScanningScreen() {
           inputType,
           at: Date.now(),
         });
+        // Save on the phone for History / Home / Analytics (does not block navigation)
+        addToHistory(result, inputType, params.textInput || params.urlInput || '');
         router.replace({
           pathname: '/result',
           params: { resultJson: JSON.stringify(result) },

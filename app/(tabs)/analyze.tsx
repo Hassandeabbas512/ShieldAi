@@ -21,7 +21,7 @@ import {
 import { useRouter, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, Spacing, FontSize, BorderRadius, Shadow } from '../../src/theme/colors';
-import { ThreatBadge } from '../../src/components/ThreatBadge';
+import { VerdictBlock } from '../../src/components/VerdictBlock';
 import { getLastAnalysis, type LastAnalysis } from '../../src/services/lastAnalysis';
 
 type InputTab = 'text' | 'screenshot' | 'audio' | 'url';
@@ -36,10 +36,10 @@ const tabs: { key: InputTab; label: string; sub: string; icon: IconName; bg: str
   { key: 'text', label: 'Message', sub: 'Email · SMS · Chat', icon: 'chatbubble-ellipses-outline', bg: Colors.bg.card },
   { key: 'screenshot', label: 'Screenshot', sub: 'OCR upload', icon: 'image-outline', bg: Colors.bg.card },
   { key: 'audio', label: 'Audio', sub: 'Call transcript', icon: 'call-outline', bg: Colors.bg.card },
-  { key: 'url', label: 'Link', sub: 'Link check', icon: 'link-outline', bg: Colors.bg.card },
 ];
 
-const TAB_KEYS: InputTab[] = ['text', 'screenshot', 'audio', 'url'];
+// Link (URL) checking is out of project scope, so it is not offered in the app.
+const TAB_KEYS: InputTab[] = ['text', 'screenshot', 'audio'];
 
 const textChannels = [
   { key: 'email', label: 'Email', icon: 'mail-outline' as IconName },
@@ -434,26 +434,14 @@ export default function AnalyzeScreen() {
 
     return (
       <View>
-        {/* Risk score + verdict badge */}
-        <View style={[vStyles.verdictCard, { backgroundColor: colors.muted }]}>
-          <View style={vStyles.verdictTop}>
-            <ThreatBadge level={level} size="lg" />
-            <View style={vStyles.scoreWrap}>
-              <Text style={[vStyles.scoreValue, { color: colors.main }]}>{score}%</Text>
-              <Text style={vStyles.scoreLabel}>Model confidence</Text>
-            </View>
-          </View>
-          <View style={vStyles.scoreTrack}>
-            <View style={[vStyles.scoreFill, { width: `${Math.min(100, Math.max(0, score))}%`, backgroundColor: colors.main }]} />
-          </View>
-          {summary ? <Text style={vStyles.summaryText}>{summary}</Text> : null}
-        </View>
+        {/* Verdict */}
+        <VerdictBlock level={level} score={score} summary={summary} />
 
         {/* Attack vector */}
         <View style={vStyles.metaRow}>
           <View style={vStyles.metaCard}>
             <Text style={vStyles.metaLabel}>Attack type</Text>
-            <Text style={[vStyles.metaValue, { color: colors.main }]}>{attackType}</Text>
+            <Text style={vStyles.metaValue}>{attackType}</Text>
           </View>
           <View style={vStyles.metaCard}>
             <Text style={vStyles.metaLabel}>Channel</Text>
@@ -470,7 +458,6 @@ export default function AnalyzeScreen() {
             {techniques.map((t, i) => (
               <View key={i} style={vStyles.triggerCard}>
                 <View style={vStyles.triggerHeader}>
-                  <View style={[vStyles.triggerDot, { backgroundColor: colors.main }]} />
                   <Text style={vStyles.triggerName}>{t?.name ?? 'Unnamed tactic'}</Text>
                 </View>
                 <Text style={vStyles.triggerDesc}>{t?.description ?? ''}</Text>
@@ -485,7 +472,7 @@ export default function AnalyzeScreen() {
             renderHighlighted(content, tokens)
           ) : (
             <Text style={vStyles.mutedNote}>
-              Highlighting is only available for text and links.
+              Highlighting is only available for text messages.
             </Text>
           )}
         </View>
@@ -945,6 +932,9 @@ const vStyles = StyleSheet.create({
     lineHeight: 19,
   },
   verdictCard: {
+    backgroundColor: Colors.bg.card,
+    ...Shadow.card,
+    borderLeftWidth: 4,
     borderRadius: BorderRadius.lg,
     padding: Spacing.md + 2,
   },
@@ -960,7 +950,7 @@ const vStyles = StyleSheet.create({
   scoreTrack: {
     height: 8,
     borderRadius: BorderRadius.full,
-    backgroundColor: 'rgba(255, 255, 255, 0.7)',
+    backgroundColor: Colors.bg.elevated,
     overflow: 'hidden',
     marginBottom: Spacing.sm + 2,
   },
@@ -1029,9 +1019,10 @@ const vStyles = StyleSheet.create({
     lineHeight: 22,
   },
   highlighted: {
-    backgroundColor: Colors.dangerMuted,
-    color: Colors.danger,
+    backgroundColor: Colors.bg.elevated,
+    color: Colors.text.primary,
     fontWeight: '700',
+    textDecorationLine: 'underline',
   },
   mutedNote: {
     fontSize: FontSize.sm,
