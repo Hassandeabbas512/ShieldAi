@@ -11,7 +11,7 @@ import {
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, Spacing, FontSize, BorderRadius, Shadow } from '../src/theme/colors';
-import { ThreatBadge } from '../src/components/ThreatBadge';
+import { VerdictBlock } from '../src/components/VerdictBlock';
 import { AnalysisResult } from '../src/mocks/analysisResult';
 import { findInHistory, loadHistory } from '../src/services/historyStore';
 
@@ -137,18 +137,14 @@ export default function ResultScreen() {
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      {/* Threat Level Banner */}
-      <View style={[styles.threatBanner, { borderLeftColor: colors.main }]}>
-        <View style={styles.threatBannerTop}>
-          <ThreatBadge level={result.threatLevel} size="lg" />
-          <View style={styles.confidenceContainer}>
-            <Text style={[styles.confidenceScore, { color: colors.main }]}>
-              {result.confidenceScore}%
-            </Text>
-            <Text style={styles.confidenceLabel}>Model confidence ({confidenceLabel})</Text>
-          </View>
-        </View>
-        <Text style={styles.threatSummary}>{result.summary}</Text>
+      {/* Verdict */}
+      <View style={styles.verdictWrap}>
+        <VerdictBlock
+          level={result.threatLevel}
+          score={result.confidenceScore}
+          summary={result.summary}
+          confidenceLabel={confidenceLabel}
+        />
       </View>
 
       {/* Attack Type & Input Type Row */}
@@ -332,6 +328,9 @@ const styles = StyleSheet.create({
     color: Colors.text.primary,
     fontWeight: '600',
     lineHeight: 22,
+  },
+  verdictWrap: {
+    marginBottom: Spacing.md,
   },
   // Meta Row
   metaRow: {

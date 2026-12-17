@@ -21,7 +21,7 @@ import {
 import { useRouter, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, Spacing, FontSize, BorderRadius, Shadow } from '../../src/theme/colors';
-import { ThreatBadge } from '../../src/components/ThreatBadge';
+import { VerdictBlock } from '../../src/components/VerdictBlock';
 import { getLastAnalysis, type LastAnalysis } from '../../src/services/lastAnalysis';
 
 type InputTab = 'text' | 'screenshot' | 'audio' | 'url';
@@ -434,26 +434,14 @@ export default function AnalyzeScreen() {
 
     return (
       <View>
-        {/* Risk score + verdict badge */}
-        <View style={[vStyles.verdictCard, { borderLeftColor: colors.main }]}>
-          <View style={vStyles.verdictTop}>
-            <ThreatBadge level={level} size="lg" />
-            <View style={vStyles.scoreWrap}>
-              <Text style={[vStyles.scoreValue, { color: colors.main }]}>{score}%</Text>
-              <Text style={vStyles.scoreLabel}>Model confidence</Text>
-            </View>
-          </View>
-          <View style={vStyles.scoreTrack}>
-            <View style={[vStyles.scoreFill, { width: `${Math.min(100, Math.max(0, score))}%`, backgroundColor: colors.main }]} />
-          </View>
-          {summary ? <Text style={vStyles.summaryText}>{summary}</Text> : null}
-        </View>
+        {/* Verdict */}
+        <VerdictBlock level={level} score={score} summary={summary} />
 
         {/* Attack vector */}
         <View style={vStyles.metaRow}>
           <View style={vStyles.metaCard}>
             <Text style={vStyles.metaLabel}>Attack type</Text>
-            <Text style={[vStyles.metaValue, { color: colors.main }]}>{attackType}</Text>
+            <Text style={vStyles.metaValue}>{attackType}</Text>
           </View>
           <View style={vStyles.metaCard}>
             <Text style={vStyles.metaLabel}>Channel</Text>
@@ -1031,9 +1019,10 @@ const vStyles = StyleSheet.create({
     lineHeight: 22,
   },
   highlighted: {
-    backgroundColor: Colors.dangerMuted,
-    color: Colors.danger,
+    backgroundColor: Colors.bg.elevated,
+    color: Colors.text.primary,
     fontWeight: '700',
+    textDecorationLine: 'underline',
   },
   mutedNote: {
     fontSize: FontSize.sm,
