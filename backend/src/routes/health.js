@@ -105,4 +105,17 @@ router.get('/', async (_req, res, next) => {
   }
 });
 
+// ---------------------------------------------------------------------------
+// GET /health/model — one test call to the ShieldAI model, for debugging.
+// Shows the HTTP status, timing and reply shape. Never shows the API key.
+// ---------------------------------------------------------------------------
+
+router.get('/model', async (_req, res, next) => {
+  try {
+    res.status(200).json(await mlService.diagnose());
+  } catch (err) {
+    next(err);
+  }
+});
+
 module.exports = router;
