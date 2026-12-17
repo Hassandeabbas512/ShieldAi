@@ -158,3 +158,87 @@ test('full /classify URL in the setting is used as-is', async () => {
   const result = await analyze('text', 'hello');
   expect(result.confidenceScore).toBe(99);
 });
+
+// ---------------------------------------------------------------------------
+// Connection robustness and diagnosis
+// ---------------------------------------------------------------------------
+
+describe('model connection', () => {
+  afterEach(() => {
+    delete process.env.SHIELDAI_API_KEY;
+  });
+
+  test('API key is trimmed (spaces, line breaks, quotes) and sent as x-api-key', async () => {
+    process.env.SHIELDAI_API_KEY = '  "abc123"\n';
+    nock(MODEL, { reqheaders: { 'x-api-key': 'abc123' } })
+      .post('/classify').reply(200, { label: 'legitimate', confidence: 0.9 });
+    const result = await analyze('text', 'hello');
+    expect(result.confidenceScore).toBe(90);
+  });
+
+  test('audio is sent with channel "call", text with "sms"', async () => {
+    let seen = [];
+    nock(MODEL).post('/classify', (b) => { seen.push(b.channel); return true; })
+      .times(2).reply(200, { label: 'legitimate', confidence: 0.9 });
+    await analyze('audio', 'hello');
+    await analyze('text', 'hello');
+    expect(seen).toEqual(['call', 'sms']);
+  });
+
+  test('401 from the model becomes 503 MODEL_UNAVAILABLE', async () => {
+    nock(MODEL).post('/classify').reply(401, { detail: 'wrong or missing x-api-key' });
+    await expect(analyze('text', 'x')).rejects.toMatchObject({ statusCode: 503 });
+  });
+
+  test('a 500 is retried once', async () => {
+    nock(MODEL).post('/classify').reply(500, 'boom');
+    nock(MODEL).post('/classify').reply(200, { label: 'legitimate', confidence: 0.95 });
+    const result = await analyze('text', 'x');
+    expect(result.confidenceScore).toBe(95);
+  });
+});
+
+describe('reply shapes', () => {
+  const { parseReply } = require('../../src/services/mlService');
+
+  test('prediction + score', () => {
+    expect(parseReply({ prediction: 'otp_theft', score: 0.8 })).toMatchObject({ label: 'otp_theft', confidence: 0.8, is_threat: true });
+  });
+  test('score table only', () => {
+    expect(parseReply({ scores: { safe: 0.1, job_scam: 0.7, prize: 0.2 } })).toMatchObject({ label: 'job_scam', confidence: 0.7 });
+  });
+  test('wrapped in result', () => {
+    expect(parseReply({ result: { label: 'safe', probability: 88 } })).toMatchObject({ label: 'safe', confidence: 0.88, is_threat: false });
+  });
+  test('binary is_scam + confidence', () => {
+    expect(parseReply({ is_scam: true, confidence: 0.91 })).toMatchObject({ label: 'scam', confidence: 0.91, is_threat: true });
+  });
+  test('unreadable reply', () => {
+    expect(parseReply({ hello: 'world' })).toBeNull();
+  });
+});
+
+describe('GET /health/model diagnosis', () => {
+  test('reports a rejected key without revealing it', async () => {
+    process.env.SHIELDAI_API_KEY = 'secret-key-123';
+    jest.resetModules();
+    const { diagnose } = require('../../src/services/mlService');
+    nock(MODEL).post('/classify').reply(401, { detail: 'wrong key secret-key-123' });
+    const d = await diagnose();
+    expect(d.ok).toBe(false);
+    expect(d.httpStatus).toBe(401);
+    expect(d.problem).toMatch(/rejected the API key/);
+    expect(d.apiKeyLength).toBe(14);
+    expect(JSON.stringify(d)).not.toContain('secret-key-123');
+    delete process.env.SHIELDAI_API_KEY;
+  });
+
+  test('reports success', async () => {
+    jest.resetModules();
+    const { diagnose } = require('../../src/services/mlService');
+    nock(MODEL).post('/classify').reply(200, { label: 'otp_theft', confidence: 0.9 });
+    const d = await diagnose();
+    expect(d.ok).toBe(true);
+    expect(d.understoodAs.label).toBe('otp_theft');
+  });
+});
