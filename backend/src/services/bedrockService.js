@@ -6,9 +6,10 @@
  * Interface:
  *   analyze(inputType, extractedContent): Promise<AnalysisResult>
  *
- * When BEDROCK_MOCK === 'true' the function returns a deterministic mock result
- * immediately, bypassing the AWS SDK entirely. This is the default mode for
- * local development and all automated tests.
+ * When the ShieldAI model is configured (SHIELDAI_URL), the model decides the
+ * label and percentage and Claude only writes the explanation for attacks.
+ * Without a model (local development / tests) the previous behaviour is kept:
+ * BEDROCK_MOCK === 'true' returns a fixed mock result, otherwise Claude-only.
  *
  * Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 6.3
  */
@@ -245,90 +246,20 @@ function clampConfidenceScore(score) {
 }
 
 // ---------------------------------------------------------------------------
-// Public API
+// Claude call helper (shared by the explanation path and the legacy path)
 // ---------------------------------------------------------------------------
 
 /**
- * Analyzes content using Amazon Bedrock (Claude) and returns a structured
- * threat assessment.
- *
- * In mock mode (`BEDROCK_MOCK === 'true'`) a deterministic static result is
- * returned immediately — no AWS SDK calls are made.
- *
- * @param {'text'|'image'|'audio'|'url'} inputType  - The input channel
- * @param {string} extractedContent                  - The text to analyze
- * @returns {Promise<object>}                        - Partial AnalysisResult (without id/timestamp/inputType)
- * @throws {BedrockParseError}  If the Claude response is unparseable or invalid
- * @throws {AppError}           If the AWS SDK throws a network / auth error
+ * Sends one system + user message to Claude on Bedrock and returns the JSON
+ * object that Claude wrote. Throws AppError (502) on SDK errors and
+ * BedrockParseError when the response is not valid JSON.
  */
-async function analyze(inputType, extractedContent) {
-  // -------------------------------------------------------------------------
-  // Mock mode — return deterministic result, skip all AWS SDK work
-  // -------------------------------------------------------------------------
-  if (process.env.BEDROCK_MOCK === 'true') {
-    // Return a shallow copy so callers cannot mutate the frozen template
-    return {
-      threatLevel: MOCK_BEDROCK_RESPONSE.threatLevel,
-      confidenceScore: MOCK_BEDROCK_RESPONSE.confidenceScore,
-      attackType: MOCK_BEDROCK_RESPONSE.attackType,
-      techniques: [...MOCK_BEDROCK_RESPONSE.techniques],
-      explanation: MOCK_BEDROCK_RESPONSE.explanation,
-      recommendations: [...MOCK_BEDROCK_RESPONSE.recommendations],
-      summary: MOCK_BEDROCK_RESPONSE.summary,
-    };
-  }
-
-  // -------------------------------------------------------------------------
-  // Layer 1: ML pre-classifier (fast path)
-  // Call the fine-tuned XLM-RoBERTa model first. If confidence >= threshold,
-  // return the result immediately without calling Claude (saves cost + latency).
-  // If the ML service is unavailable, fall through to Claude gracefully.
-  // -------------------------------------------------------------------------
-  const mlHint = await mlService.classify(extractedContent, inputType);
-
-  if (mlHint && mlHint.fast_path) {
-    // High-confidence ML prediction — build a result from the classifier output
-    const attackTypeMap = {
-      legitimate:      'No threat detected',
-      phishing:        'Phishing',
-      smishing:        'Smishing (SMS Phishing)',
-      vishing:         'Vishing (Voice Phishing)',
-      bec:             'Business Email Compromise (BEC)',
-      easypaisa_fraud: 'Mobile Wallet Fraud (Easypaisa/JazzCash)',
-      investment_scam: 'Investment / Crypto Scam',
-      impersonation:   'Impersonation (Government/Bank)',
-      job_scam:        'Job Offer Scam',
-    };
-    const isLegitimate = mlHint.label === 'legitimate';
-    return {
-      threatLevel:    isLegitimate ? 'low' : (mlHint.confidence >= 0.92 ? 'high' : 'medium'),
-      confidenceScore: Math.round(mlHint.confidence * 100),
-      attackType:     attackTypeMap[mlHint.label] || mlHint.label,
-      techniques:     [{ name: 'ML Classifier', description: 'Detected by fine-tuned XLM-RoBERTa (Layer 1) with high confidence.' }],
-      explanation:    isLegitimate ? 'Content appears legitimate. No malicious patterns detected by the ML classifier.' : `High-confidence  attack detected by the on-device ML classifier. Confidence: %`,
-      recommendations: isLegitimate ? ['No action required.'] : ['Do not engage with this content.', 'Report it to the relevant authority.', 'Delete or block the sender.'],
-      summary:        isLegitimate ? 'Content classified as legitimate.' : ` detected with % confidence.`,
-      _source:        'ml_layer1',
-    };
-  }
-
-  // -------------------------------------------------------------------------
-  // Layer 2: Claude via Bedrock (deep analysis path)
-  // Used when ML confidence is below threshold or ML service is unavailable.
-  // -------------------------------------------------------------------------
-  const systemPrompt = buildSystemPrompt();
-  const userMessage = buildUserMessage(inputType, extractedContent, mlHint);
-
+async function callClaudeJson(systemPrompt, userMessage, maxTokens = 2048) {
   const requestBody = {
     anthropic_version: 'bedrock-2023-05-31',
-    max_tokens: 2048,
+    max_tokens: maxTokens,
     system: systemPrompt,
-    messages: [
-      {
-        role: 'user',
-        content: userMessage,
-      },
-    ],
+    messages: [{ role: 'user', content: userMessage }],
   };
 
   let rawResponse;
@@ -339,20 +270,12 @@ async function analyze(inputType, extractedContent) {
       accept: 'application/json',
       body: JSON.stringify(requestBody),
     });
-
     rawResponse = await getClient().send(command);
   } catch (err) {
     // AWS SDK errors (network, auth, throttling, etc.)
-    throw new AppError(
-      `Bedrock SDK error: ${err.message}`,
-      502,
-      'UPSTREAM_ERROR'
-    );
+    throw new AppError(`Bedrock SDK error: ${err.message}`, 502, 'UPSTREAM_ERROR');
   }
 
-  // -------------------------------------------------------------------------
-  // Parse the response body
-  // -------------------------------------------------------------------------
   let responseText;
   try {
     // The SDK returns the body as a Uint8Array
@@ -366,27 +289,18 @@ async function analyze(inputType, extractedContent) {
   try {
     envelope = JSON.parse(responseText);
   } catch (err) {
-    throw new BedrockParseError(
-      `Bedrock response is not valid JSON: ${err.message}`
-    );
+    throw new BedrockParseError(`Bedrock response is not valid JSON: ${err.message}`);
   }
 
-  // Extract the model's text output from the Claude Messages API envelope
   const contentBlock =
     envelope &&
     Array.isArray(envelope.content) &&
     envelope.content.find((block) => block.type === 'text');
 
   if (!contentBlock || typeof contentBlock.text !== 'string') {
-    throw new BedrockParseError(
-      'Bedrock response envelope is missing the expected text content block'
-    );
+    throw new BedrockParseError('Bedrock response envelope is missing the expected text content block');
   }
 
-  // -------------------------------------------------------------------------
-  // Parse the inner JSON that Claude was instructed to return
-  // -------------------------------------------------------------------------
-  let parsed;
   try {
     let text = contentBlock.text.trim();
     // Strip markdown code fences if present (```json ... ``` or ``` ... ```)
@@ -396,16 +310,274 @@ async function analyze(inputType, extractedContent) {
     } else {
       // If no code fences, extract the JSON object from the first { to the last }
       const jsonBounds = text.match(/\{[\s\S]*\}/);
-      if (jsonBounds) {
-        text = jsonBounds[0];
-      }
+      if (jsonBounds) text = jsonBounds[0];
     }
-    parsed = JSON.parse(text);
+    return JSON.parse(text);
   } catch (err) {
-    throw new BedrockParseError(
-      `Claude response body is not valid JSON: ${err.message}`
+    throw new BedrockParseError(`Claude response body is not valid JSON: ${err.message}`);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Model verdict (the deployed classifier decides label + percentage)
+// ---------------------------------------------------------------------------
+
+/** Display names for the classifier's labels. Unknown labels are prettified. */
+const LABEL_NAMES = {
+  // current 8 attack types + safe
+  bank_impersonation: 'Bank / Financial Impersonation',
+  financial_impersonation: 'Bank / Financial Impersonation',
+  bank_financial_impersonation: 'Bank / Financial Impersonation',
+  otp_theft: 'OTP / Credential Theft',
+  credential_theft: 'OTP / Credential Theft',
+  otp_credential_theft: 'OTP / Credential Theft',
+  prize_lottery: 'Prize / Lottery Scam',
+  lottery: 'Prize / Lottery Scam',
+  prize: 'Prize / Lottery Scam',
+  advance_fee: 'Advance-Fee Scam',
+  job_recruitment: 'Job / Recruitment Scam',
+  job_scam: 'Job / Recruitment Scam',
+  recruitment: 'Job / Recruitment Scam',
+  delivery_parcel: 'Delivery / Parcel Scam',
+  delivery_scam: 'Delivery / Parcel Scam',
+  parcel_scam: 'Delivery / Parcel Scam',
+  government_impersonation: 'Government / Authority Impersonation',
+  government_authority_impersonation: 'Government / Authority Impersonation',
+  authority_impersonation: 'Government / Authority Impersonation',
+  tech_support: 'Tech / Customer-Support Impersonation',
+  tech_support_impersonation: 'Tech / Customer-Support Impersonation',
+  customer_support_impersonation: 'Tech / Customer-Support Impersonation',
+  tech_customer_support_impersonation: 'Tech / Customer-Support Impersonation',
+  // earlier model labels
+  phishing: 'Phishing',
+  smishing: 'Smishing (SMS Phishing)',
+  vishing: 'Vishing (Voice Phishing)',
+  bec: 'Business Email Compromise (BEC)',
+  easypaisa_fraud: 'Mobile Wallet Fraud (Easypaisa / JazzCash)',
+  investment_scam: 'Investment / Crypto Scam',
+  impersonation: 'Impersonation (Government / Bank)',
+};
+
+function labelKey(label) {
+  return String(label).trim().toLowerCase().replace(/[\s/&-]+/g, '_').replace(/_+/g, '_');
+}
+
+function displayLabel(label) {
+  const named = LABEL_NAMES[labelKey(label)];
+  if (named) return named;
+  return String(label)
+    .replace(/[_-]+/g, ' ')
+    .trim()
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+/**
+ * Turns the classifier output into the verdict fields shown in the app.
+ *
+ * - confidenceScore = the model's probability for its predicted label (0–100).
+ * - threatLevel: attack label with >= 80% → high, attack label below 80% → medium,
+ *   safe label with >= 60% → low, safe label below 60% → medium (model unsure).
+ */
+function buildModelVerdict(ml) {
+  const pct = Math.round(ml.confidence * 100);
+  if (ml.is_threat) {
+    return {
+      threatLevel: ml.confidence >= 0.8 ? 'high' : 'medium',
+      confidenceScore: pct,
+      attackType: displayLabel(ml.label),
+      isThreat: true,
+    };
+  }
+  return {
+    threatLevel: ml.confidence >= 0.6 ? 'low' : 'medium',
+    confidenceScore: pct,
+    attackType: ml.confidence >= 0.6 ? 'No threat detected' : 'No clear threat (low certainty)',
+    isThreat: false,
+  };
+}
+
+/** Plain explanation used for safe results, in mock mode, or if Claude fails. */
+function templateExplanation(verdict) {
+  const pct = verdict.confidenceScore;
+  if (!verdict.isThreat) {
+    const unsure = verdict.threatLevel === 'medium';
+    return {
+      techniques: [
+        { name: 'None detected', description: 'The model did not find signs of a scam in this content.' },
+      ],
+      explanation:
+        `The ShieldAI detection model classified this content as safe with ${pct}% confidence.` +
+        (unsure ? ' The model is not very certain, so treat it with normal caution.' : ''),
+      recommendations: [
+        'No action is needed.',
+        'If something still feels wrong, contact the sender through an official number or website.',
+      ],
+      summary: unsure ? 'Probably safe, but the model is not certain.' : 'No threat detected.',
+    };
+  }
+  return {
+    techniques: [
+      {
+        name: 'Model classification',
+        description: `The ShieldAI model matched this content to the "${verdict.attackType}" category.`,
+      },
+    ],
+    explanation:
+      `The ShieldAI detection model classified this content as ${verdict.attackType} ` +
+      `with ${pct}% confidence.`,
+    recommendations: [
+      'Do not reply, click links, or share codes, PINs or personal details.',
+      'Contact the organisation directly using its official number or website.',
+      'Block the sender and report the message.',
+    ],
+    summary: `${verdict.attackType} detected with ${pct}% model confidence.`,
+  };
+}
+
+function buildExplainSystemPrompt() {
+  return `You help users of a scam-detection app understand a result.
+
+A separate detection model has ALREADY classified the content. Its category is final.
+Do NOT change, question, or re-score the category. Do NOT give any percentage or confidence value.
+
+Write in plain, simple English. Point to specific words or requests in the content.
+
+Respond ONLY with a single valid JSON object, no markdown and no text outside it:
+
+{
+  "techniques": [ { "name": "<technique>", "description": "<one sentence on how it is used here>" } ],
+  "explanation": "<2 to 4 sentences on why this content fits the given category>",
+  "recommendations": ["<short action>", "<short action>", "<short action>"],
+  "summary": "<one sentence>"
+}
+
+Rules:
+- "techniques": 1 to 4 items, chosen from: Urgency, Authority, Fear, Pretexting, Reward / Greed, Curiosity, Sympathy, Threats, Secrecy, Trust exploitation, Credential request, Payment request.
+- "recommendations": 2 to 4 items.
+- All strings must be non-empty.`;
+}
+
+function buildExplainUserMessage(inputType, extractedContent, verdict) {
+  const channelLabels = {
+    text: 'SMS / Email / Direct Message (text)',
+    image: 'Screenshot (text extracted via OCR)',
+    audio: 'Call Recording (transcript via speech-to-text)',
+    url: 'URL (page content via web inspection)',
+  };
+  return `Detection model category: ${verdict.attackType}
+Input channel: ${channelLabels[inputType] || inputType}
+
+Content:
+${extractedContent}`;
+}
+
+function validateExplanation(parsed) {
+  const ok =
+    parsed &&
+    typeof parsed === 'object' &&
+    Array.isArray(parsed.techniques) &&
+    parsed.techniques.length > 0 &&
+    parsed.techniques.every((t) => t && typeof t.name === 'string' && typeof t.description === 'string') &&
+    Array.isArray(parsed.recommendations) &&
+    parsed.recommendations.length > 0 &&
+    parsed.recommendations.every((r) => typeof r === 'string' && r.trim()) &&
+    typeof parsed.explanation === 'string' &&
+    parsed.explanation.trim() &&
+    typeof parsed.summary === 'string' &&
+    parsed.summary.trim();
+  if (!ok) throw new BedrockParseError('Claude explanation is missing required fields');
+  return {
+    techniques: parsed.techniques.slice(0, 4),
+    explanation: parsed.explanation,
+    recommendations: parsed.recommendations.slice(0, 4),
+    summary: parsed.summary,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Public API
+// ---------------------------------------------------------------------------
+
+/**
+ * Analyzes content and returns the partial AnalysisResult
+ * (threatLevel, confidenceScore, attackType, techniques, explanation,
+ *  recommendations, summary).
+ *
+ * When the ShieldAI model is configured (SHIELDAI_URL):
+ *   1. The model classifies the content. Its label and probability are FINAL.
+ *   2. For attacks, Claude writes the explanation only (never the label or %).
+ *      In mock mode, or if Claude fails, a plain template explanation is used.
+ *   3. If the model cannot be reached, HTTP 503 MODEL_UNAVAILABLE is returned
+ *      (Claude is never used to guess the verdict).
+ *
+ * When no model is configured (local development / unit tests), the previous
+ * behaviour is kept: mock result if BEDROCK_MOCK=true, otherwise Claude-only.
+ *
+ * @param {'text'|'image'|'audio'|'url'} inputType
+ * @param {string} extractedContent
+ * @returns {Promise<object>}
+ */
+async function analyze(inputType, extractedContent) {
+  if (!mlService.isConfigured()) {
+    return legacyAnalyze(inputType, extractedContent);
+  }
+
+  const ml = await mlService.classify(extractedContent, inputType);
+  if (!ml) {
+    throw new AppError(
+      'The detection model is not responding right now. It may be starting up, please try again in a few seconds.',
+      503,
+      'MODEL_UNAVAILABLE'
     );
   }
+
+  const verdict = buildModelVerdict(ml);
+  const { isThreat, ...verdictFields } = verdict;
+
+  if (!isThreat || process.env.BEDROCK_MOCK === 'true') {
+    return { ...verdictFields, ...templateExplanation(verdict) };
+  }
+
+  try {
+    const parsed = await callClaudeJson(
+      buildExplainSystemPrompt(),
+      buildExplainUserMessage(inputType, extractedContent, verdict),
+      1024
+    );
+    return { ...verdictFields, ...validateExplanation(parsed) };
+  } catch (err) {
+    console.warn(`[bedrockService] explanation unavailable, using template: ${err.message}`);
+    return { ...verdictFields, ...templateExplanation(verdict) };
+  }
+}
+
+let warnedNoModel = false;
+
+/**
+ * Previous behaviour, used only when no model service is configured.
+ * In mock mode (`BEDROCK_MOCK === 'true'`) a deterministic static result is
+ * returned; otherwise Claude produces the full assessment.
+ */
+async function legacyAnalyze(inputType, extractedContent) {
+  if (process.env.BEDROCK_MOCK === 'true') {
+    // Return a shallow copy so callers cannot mutate the frozen template
+    return {
+      threatLevel: MOCK_BEDROCK_RESPONSE.threatLevel,
+      confidenceScore: MOCK_BEDROCK_RESPONSE.confidenceScore,
+      attackType: MOCK_BEDROCK_RESPONSE.attackType,
+      techniques: [...MOCK_BEDROCK_RESPONSE.techniques],
+      explanation: MOCK_BEDROCK_RESPONSE.explanation,
+      recommendations: [...MOCK_BEDROCK_RESPONSE.recommendations],
+      summary: MOCK_BEDROCK_RESPONSE.summary,
+    };
+  }
+
+  if (!warnedNoModel) {
+    console.warn('[bedrockService] SHIELDAI_URL is not set: results come from Claude, not the ShieldAI model.');
+    warnedNoModel = true;
+  }
+
+  const parsed = await callClaudeJson(buildSystemPrompt(), buildUserMessage(inputType, extractedContent));
 
   // If Claude returns an empty array for techniques (e.g. for benign messages),
   // provide a default "None Detected" technique so the schema validation succeeds.
@@ -429,14 +601,9 @@ async function analyze(inputType, extractedContent) {
     }
   }
 
-  // -------------------------------------------------------------------------
-  // Validate schema and clamp confidence score
-  // -------------------------------------------------------------------------
   validateResponse(parsed);
-
   parsed.confidenceScore = clampConfidenceScore(parsed.confidenceScore);
-
   return parsed;
 }
 
-module.exports = { analyze };
+module.exports = { analyze, buildModelVerdict, displayLabel };
