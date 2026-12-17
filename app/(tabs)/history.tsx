@@ -65,24 +65,24 @@ export default function HistoryScreen() {
       {/* Header */}
       <View style={styles.header}>
         <Text style={styles.title}>History</Text>
-        <Text style={styles.subtitle}>Everything you have scanned</Text>
+        <Text style={styles.subtitle}>Your previous checks</Text>
       </View>
 
       {/* Stats Summary */}
       <View style={styles.statsBar}>
-        <View style={[styles.statItem, { backgroundColor: Colors.bg.card }]}>
+        <View style={styles.statItem}>
           <Text style={styles.statValue}>{stats.total}</Text>
           <Text style={styles.statLabel}>Total</Text>
         </View>
-        <View style={[styles.statItem, { backgroundColor: Colors.dangerMuted }]}>
+        <View style={styles.statItem}>
           <Text style={[styles.statValue, { color: Colors.danger }]}>{stats.high}</Text>
           <Text style={styles.statLabel}>High</Text>
         </View>
-        <View style={[styles.statItem, { backgroundColor: Colors.warningMuted }]}>
+        <View style={styles.statItem}>
           <Text style={[styles.statValue, { color: Colors.warning }]}>{stats.medium}</Text>
           <Text style={styles.statLabel}>Medium</Text>
         </View>
-        <View style={[styles.statItem, { backgroundColor: Colors.successMuted }]}>
+        <View style={styles.statItem}>
           <Text style={[styles.statValue, { color: Colors.success }]}>{stats.low}</Text>
           <Text style={styles.statLabel}>Safe</Text>
         </View>
@@ -154,8 +154,8 @@ const styles = StyleSheet.create({
     paddingTop: Spacing.md,
   },
   title: {
-    fontSize: FontSize.xxl,
-    fontWeight: '800',
+    fontSize: FontSize.xl,
+    fontWeight: '700',
     color: Colors.text.primary,
   },
   subtitle: {
@@ -173,6 +173,8 @@ const styles = StyleSheet.create({
   statItem: {
     flex: 1,
     alignItems: 'center',
+    backgroundColor: Colors.bg.card,
+    ...Shadow.card,
     borderRadius: BorderRadius.md,
     paddingVertical: Spacing.sm + 4,
   },

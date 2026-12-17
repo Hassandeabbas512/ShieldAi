@@ -21,12 +21,12 @@ import { AnalysisResult } from '../src/mocks/analysisResult';
 import { setLastAnalysis } from '../src/services/lastAnalysis';
 
 const scanSteps = [
-  { text: 'Extracting content...', icon: '📄' },
-  { text: 'Analyzing NLP indicators...', icon: '🧠' },
-  { text: 'Detecting manipulation patterns...', icon: '🔍' },
-  { text: 'Evaluating threat vectors...', icon: '⚡' },
-  { text: 'Cross-referencing threat database...', icon: '🗄️' },
-  { text: 'Generating threat report...', icon: '📊' },
+  { text: 'Sending content securely' },
+  { text: 'Reading the content' },
+  { text: 'Running the ShieldAI model' },
+  { text: 'Checking the result' },
+  { text: 'Writing the explanation' },
+  { text: 'Preparing your report' },
 ];
 
 export default function ScanningScreen() {
@@ -269,16 +269,14 @@ export default function ScanningScreen() {
             },
           ]}
         >
-          <Animated.View style={{ transform: [{ rotate: rotation }] }}>
-            <Ionicons name="scan" size={34} color={Colors.text.inverse} />
-          </Animated.View>
+          <Ionicons name="shield-checkmark-outline" size={28} color={Colors.text.inverse} />
         </Animated.View>
       </View>
 
       {/* Title */}
-      <Text style={styles.title}>Scanning for Threats</Text>
+      <Text style={styles.title}>Checking</Text>
       <Text style={styles.subtitle}>
-        Analyzing {params.inputType || 'content'} for social engineering indicators
+        This usually takes a few seconds. The first check of the day can take longer.
       </Text>
 
       {/* Scan Steps */}
@@ -349,8 +347,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     borderRadius: BorderRadius.full,
     borderWidth: 2,
-    borderColor: Colors.accent.secondary,
-    backgroundColor: 'rgba(185, 190, 248, 0.18)',
+    borderColor: Colors.text.muted,
   },
   ring1: {
     width: 100,
@@ -365,16 +362,16 @@ const styles = StyleSheet.create({
     height: 160,
   },
   shieldContainer: {
-    width: 76,
-    height: 76,
-    borderRadius: 26,
+    width: 64,
+    height: 64,
+    borderRadius: 18,
     backgroundColor: Colors.accent.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
   title: {
-    fontSize: FontSize.xxl,
-    fontWeight: '800',
+    fontSize: FontSize.xl,
+    fontWeight: '700',
     color: Colors.text.primary,
     marginBottom: Spacing.sm,
     textAlign: 'center',
@@ -406,7 +403,7 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.md,
   },
   stepActive: {
-    backgroundColor: Colors.pastel.lavender,
+    backgroundColor: Colors.bg.elevated,
   },
   stepCompleted: {
     backgroundColor: 'transparent',
