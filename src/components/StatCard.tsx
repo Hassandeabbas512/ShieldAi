@@ -10,6 +10,10 @@ interface StatCardProps {
   bgColor?: string;
 }
 
+/**
+ * Pastel stat tile. Same props as before; `bgColor` now fills the whole
+ * tile and `icon` sits in a small white circle.
+ */
 export const StatCard: React.FC<StatCardProps> = ({
   title,
   value,
@@ -18,8 +22,8 @@ export const StatCard: React.FC<StatCardProps> = ({
   bgColor = Colors.accent.primaryMuted,
 }) => {
   return (
-    <View style={styles.container}>
-      <View style={[styles.iconContainer, { backgroundColor: bgColor }]}>
+    <View style={[styles.container, { backgroundColor: bgColor }]}>
+      <View style={styles.iconContainer}>
         <Text style={[styles.icon, { color }]}>{icon}</Text>
       </View>
       <Text style={styles.value}>{value}</Text>
@@ -31,34 +35,30 @@ export const StatCard: React.FC<StatCardProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.bg.card,
-    borderRadius: BorderRadius.md,
-    padding: Spacing.md,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: Colors.border,
+    borderRadius: BorderRadius.lg,
+    padding: Spacing.md - 2,
   },
   iconContainer: {
-    width: 44,
-    height: 44,
-    borderRadius: BorderRadius.sm,
+    width: 34,
+    height: 34,
+    borderRadius: BorderRadius.full,
+    backgroundColor: 'rgba(255, 255, 255, 0.75)',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: Spacing.sm,
+    marginBottom: Spacing.sm + 4,
   },
   icon: {
-    fontSize: 22,
+    fontSize: 16,
   },
   value: {
     fontSize: FontSize.xl,
-    fontWeight: '700',
+    fontWeight: '800',
     color: Colors.text.primary,
     marginBottom: 2,
   },
   title: {
     fontSize: FontSize.xs,
     color: Colors.text.secondary,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    fontWeight: '600',
   },
 });

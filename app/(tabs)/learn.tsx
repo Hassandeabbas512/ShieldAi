@@ -15,7 +15,7 @@ import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity, SafeAreaView,
   LayoutAnimation, Platform, UIManager, Dimensions, Animated,
 } from 'react-native';
-import { Colors, Spacing, FontSize, BorderRadius } from '../../src/theme/colors';
+import { Colors, Spacing, FontSize, BorderRadius, Shadow } from '../../src/theme/colors';
 import { LEARNING_MODULES, type LearningModule, type ScamChoice } from '../../src/data/learningModules';
 import { DETECTIVE_SCENARIOS, type DetectiveScenario } from '../../src/data/detectiveScenarios';
 import { ScamDetective } from '../../src/components/ScamDetective';
@@ -189,7 +189,7 @@ export default function LearnScreen() {
     return (
       <SafeAreaView style={styles.safe}>
         <View style={styles.container}>
-          <TouchableOpacity onPress={backToHub} style={styles.backBtn}><Text style={styles.backBtnText}>← Back</Text></TouchableOpacity>
+          <TouchableOpacity onPress={backToHub} style={[styles.backBtn, { paddingHorizontal: 24 }]}><Text style={styles.backBtnText}>← Back</Text></TouchableOpacity>
           <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
             <Text style={styles.scenarioLabel}>A message has arrived...</Text>
             <View style={styles.phoneSim}>
@@ -316,7 +316,7 @@ export default function LearnScreen() {
               <Text style={styles.assessmentScore}>{score}%</Text>
               <Text style={styles.assessmentCorrect}>{correct} out of {questions.length} correct</Text>
               {assessmentMode === 'post' && preScore !== null && (
-                <View style={[styles.improvementCard, { backgroundColor: score > preScore ? Colors.successMuted : Colors.warningMuted, borderColor: score > preScore ? 'rgba(16,185,129,0.3)' : 'rgba(245,158,11,0.3)' }]}>
+                <View style={[styles.improvementCard, { backgroundColor: score > preScore ? Colors.successMuted : Colors.warningMuted, borderColor: 'transparent' }]}>
                   <Text style={styles.improvementLabel}>Improvement</Text>
                   <Text style={[styles.improvementValue, { color: score > preScore ? Colors.success : Colors.warning }]}>
                     {score > preScore ? `+${score - preScore}% better!` : `No improvement. Pre: ${preScore}% → Post: ${score}%`}
@@ -336,7 +336,7 @@ export default function LearnScreen() {
     return (
       <SafeAreaView style={styles.safe}>
         <View style={styles.container}>
-          <TouchableOpacity onPress={backToHub} style={styles.backBtn}><Text style={styles.backBtnText}>← Back</Text></TouchableOpacity>
+          <TouchableOpacity onPress={backToHub} style={[styles.backBtn, { paddingHorizontal: 24 }]}><Text style={styles.backBtnText}>← Back</Text></TouchableOpacity>
           <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
             <View style={styles.assessProgress}>
               <Text style={styles.assessProgressText}>Question {currentIdx + 1} of {questions.length}</Text>
@@ -438,7 +438,7 @@ export default function LearnScreen() {
           </TouchableOpacity>
         )}
         {preScore !== null && postScore === null && (
-          <TouchableOpacity style={[styles.assessBanner, { borderColor: 'rgba(16, 185, 129, 0.3)' }]} activeOpacity={0.8} onPress={() => startAssessment('post')}>
+          <TouchableOpacity style={[styles.assessBanner, { backgroundColor: Colors.pastel.mint }]} activeOpacity={0.8} onPress={() => startAssessment('post')}>
             <View style={styles.assessBannerLeft}>
               <Text style={styles.assessBannerIcon}>🎓</Text>
               <View>
@@ -687,7 +687,7 @@ export default function LearnScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: Colors.bg.primary },
   container: { flex: 1 },
-  content: { padding: 24, paddingBottom: 80 },
+  content: { padding: 24, paddingBottom: 40 },
   backBtn: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, marginBottom: 8 },
   backBtnText: { fontSize: 15, color: Colors.accent.secondary, fontWeight: '600' },
   // Hub header
@@ -697,87 +697,87 @@ const styles = StyleSheet.create({
   hubLevelIcon: { fontSize: 32 },
   hubLevelName: { fontSize: 18, fontWeight: '700', color: Colors.text.primary },
   hubLevelUrdu: { fontSize: 13, color: Colors.text.secondary },
-  pointsBadge: { backgroundColor: Colors.accent.primaryMuted, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(0,212,170,0.3)' },
-  pointsValue: { fontSize: 16, fontWeight: '700', color: Colors.accent.primary, textAlign: 'center' },
-  pointsLabel: { fontSize: 9, color: Colors.accent.primary, textAlign: 'center' },
-  streakBadge: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: Colors.warningMuted, paddingHorizontal: 8, paddingVertical: 6, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(245,158,11,0.3)' },
+  pointsBadge: { backgroundColor: Colors.pastel.lavender, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14 },
+  pointsValue: { fontSize: 16, fontWeight: '800', color: Colors.text.primary, textAlign: 'center' },
+  pointsLabel: { fontSize: 9, color: Colors.text.secondary, textAlign: 'center', fontWeight: '700' },
+  streakBadge: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: Colors.warningMuted, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14 },
   streakIcon: { fontSize: 14 },
   streakText: { fontSize: 13, fontWeight: '700', color: Colors.warning },
   // Level progress
   levelProgressWrap: { marginBottom: 16 },
   levelProgressLabel: { fontSize: 11, color: Colors.text.muted, marginBottom: 4 },
-  levelProgressBar: { height: 6, backgroundColor: Colors.bg.elevated, borderRadius: 999, overflow: 'hidden', marginBottom: 4 },
+  levelProgressBar: { height: 8, backgroundColor: Colors.bg.card, borderRadius: 999, overflow: 'hidden', marginBottom: 4 },
   levelProgressFill: { height: '100%', backgroundColor: Colors.accent.primary, borderRadius: 999 },
   levelProgressPts: { fontSize: 10, color: Colors.text.muted },
   // Assessment banner
-  assessBanner: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: Colors.accent.secondaryMuted, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: 'rgba(59,130,246,0.3)', marginBottom: 16 },
+  assessBanner: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: Colors.pastel.lavenderDeep, borderRadius: 20, padding: 16, marginBottom: 16 },
   assessBannerLeft: { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 },
   assessBannerIcon: { fontSize: 28 },
   assessBannerTitle: { fontSize: 15, fontWeight: '700', color: Colors.text.primary },
   assessBannerSub: { fontSize: 12, color: Colors.text.secondary, marginTop: 2 },
-  assessBannerArrow: { fontSize: 22, color: Colors.accent.secondary },
-  assessmentCompleteCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: Colors.successMuted, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: 'rgba(16,185,129,0.3)', marginBottom: 16 },
+  assessBannerArrow: { fontSize: 22, color: Colors.text.primary },
+  assessmentCompleteCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: Colors.successMuted, borderRadius: 20, padding: 16, marginBottom: 16 },
   assessmentCompleteIcon: { fontSize: 28 },
   assessmentCompleteTitle: { fontSize: 15, fontWeight: '700', color: Colors.success },
   assessmentCompleteSub: { fontSize: 12, color: Colors.text.secondary, marginTop: 2 },
   // Tabs
-  tabBar: { flexDirection: 'row', gap: 4, marginBottom: 20, backgroundColor: Colors.bg.card, borderRadius: 12, padding: 4 },
-  tab: { flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 8 },
-  tabActive: { backgroundColor: Colors.bg.elevated },
-  tabIcon: { fontSize: 18, opacity: 0.4 },
+  tabBar: { flexDirection: 'row', gap: 4, marginBottom: 20, backgroundColor: Colors.bg.card, borderRadius: 999, padding: 5 },
+  tab: { flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 999 },
+  tabActive: { backgroundColor: Colors.accent.primary },
+  tabIcon: { fontSize: 16, opacity: 0.5 },
   tabIconActive: { opacity: 1 },
-  tabLabel: { fontSize: 10, color: Colors.text.muted, marginTop: 4 },
-  tabLabelActive: { color: Colors.accent.primary, fontWeight: '600' },
+  tabLabel: { fontSize: 10, color: Colors.text.muted, marginTop: 2, fontWeight: '600' },
+  tabLabelActive: { color: Colors.text.inverse, fontWeight: '700' },
   // Tab content
   tabHeader: { fontSize: 18, fontWeight: '700', color: Colors.text.primary, marginBottom: 4 },
   tabSubheader: { fontSize: 13, color: Colors.text.secondary, marginBottom: 2 },
   tabSubheaderUrdu: { fontSize: 12, color: Colors.text.muted, marginBottom: 16, fontStyle: 'italic' },
   // Grid
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 8 },
-  moduleCard: { width: (SCREEN_W - 48 - 12) / 2, backgroundColor: Colors.bg.card, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: Colors.border, position: 'relative' },
+  moduleCard: { width: (SCREEN_W - 48 - 12) / 2, backgroundColor: Colors.bg.card, borderRadius: 20, padding: 16, position: 'relative', ...Shadow.card },
   completedBadge: { position: 'absolute', top: 8, right: 8, width: 22, height: 22, borderRadius: 999, backgroundColor: Colors.success, alignItems: 'center', justifyContent: 'center', zIndex: 1 },
   completedBadgeText: { color: '#fff', fontSize: 13, fontWeight: '700' },
-  moduleIconWrap: { width: 48, height: 48, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
+  moduleIconWrap: { width: 48, height: 48, borderRadius: 999, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
   moduleIcon: { fontSize: 26 },
   moduleTitle: { fontSize: 13, fontWeight: '700', color: Colors.text.primary, marginBottom: 2 },
   moduleTitleUrdu: { fontSize: 11, color: Colors.text.muted, marginBottom: 10 },
   moduleMeta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  diffBadge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8 },
+  diffBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 },
   diffText: { fontSize: 10, fontWeight: '600' },
   moduleDuration: { fontSize: 10, color: Colors.text.muted },
   // Scenario
   scenarioLabel: { fontSize: 15, fontWeight: '600', color: Colors.text.secondary, marginBottom: 16 },
-  phoneSim: { backgroundColor: Colors.bg.card, borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: Colors.border, marginBottom: 28 },
-  phoneSimHeader: { flexDirection: 'row', justifyContent: 'space-between', padding: 12, backgroundColor: Colors.bg.elevated, borderBottomWidth: 1, borderBottomColor: Colors.border },
+  phoneSim: { backgroundColor: Colors.bg.card, borderRadius: 20, overflow: 'hidden', marginBottom: 28, ...Shadow.card },
+  phoneSimHeader: { flexDirection: 'row', justifyContent: 'space-between', padding: 12, paddingHorizontal: 16, backgroundColor: Colors.bg.elevated },
   phoneSimType: { fontSize: 12, fontWeight: '600', color: Colors.text.secondary },
   phoneSimTime: { fontSize: 11, color: Colors.text.muted },
   phoneSimBody: { padding: 16 },
   phoneSimSender: { fontSize: 15, fontWeight: '700', color: Colors.text.primary, marginBottom: 8 },
-  messageBubble: { backgroundColor: 'rgba(59,130,246,0.15)', borderRadius: 12, padding: 16, borderLeftWidth: 3, borderLeftColor: Colors.accent.secondary },
+  messageBubble: { backgroundColor: Colors.pastel.lavender, borderRadius: 16, padding: 16 },
   messageText: { fontSize: 15, color: Colors.text.primary, lineHeight: 22 },
   choicePrompt: { fontSize: 18, fontWeight: '700', color: Colors.text.primary, marginBottom: 2 },
   choicePromptUrdu: { fontSize: 15, color: Colors.text.secondary, marginBottom: 16 },
   choicesContainer: { gap: 10 },
-  choiceButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: Colors.bg.card, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: Colors.border, gap: 16 },
+  choiceButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: Colors.bg.card, borderRadius: 18, padding: 16, gap: 16, ...Shadow.card },
   choiceIcon: { fontSize: 24 },
   choiceTextWrap: { flex: 1 },
   choiceText: { fontSize: 15, color: Colors.text.primary, fontWeight: '500', lineHeight: 20 },
   choiceTextUrdu: { fontSize: 13, color: Colors.text.muted, marginTop: 2 },
   choiceArrow: { fontSize: 20, color: Colors.text.muted },
   // Feedback
-  feedbackIconBig: { width: 72, height: 72, borderRadius: 24, alignItems: 'center', justifyContent: 'center', marginBottom: 24 },
+  feedbackIconBig: { width: 76, height: 76, borderRadius: 999, alignItems: 'center', justifyContent: 'center', marginBottom: 24 },
   feedbackIconText: { fontSize: 36 },
   feedbackLabel: { fontSize: 28, fontWeight: '800', textAlign: 'center' },
   feedbackLabelUrdu: { fontSize: 18, color: Colors.text.secondary, marginTop: 4, marginBottom: 24 },
-  feedbackChoiceCard: { backgroundColor: Colors.bg.card, borderRadius: 12, padding: 16, width: '100%', borderWidth: 1, borderColor: Colors.border, marginBottom: 24, alignItems: 'center' },
+  feedbackChoiceCard: { backgroundColor: Colors.bg.card, borderRadius: 18, padding: 16, width: '100%', marginBottom: 24, alignItems: 'center', ...Shadow.card },
   feedbackChoiceIcon: { fontSize: 28, marginBottom: 4 },
   feedbackChoiceText: { fontSize: 15, color: Colors.text.primary, textAlign: 'center', fontWeight: '500' },
-  consequenceCard: { borderRadius: 16, padding: 24, width: '100%', borderWidth: 1, marginBottom: 32 },
+  consequenceCard: { borderRadius: 20, padding: 24, width: '100%', borderWidth: 1, marginBottom: 32 },
   consequenceHeader: { fontSize: 15, fontWeight: '700', color: Colors.text.primary, marginBottom: 8 },
   consequenceText: { fontSize: 15, color: Colors.text.primary, lineHeight: 22 },
   consequenceDivider: { height: 1, backgroundColor: Colors.border, marginVertical: 16 },
   consequenceUrdu: { fontSize: 13, color: Colors.text.secondary, lineHeight: 20, fontStyle: 'italic' },
-  feedbackContinueBtn: { paddingHorizontal: 32, paddingVertical: 18, borderRadius: 16, width: '100%', alignItems: 'center' },
+  feedbackContinueBtn: { paddingHorizontal: 32, paddingVertical: 17, borderRadius: 999, width: '100%', alignItems: 'center' },
   feedbackContinueText: { fontSize: 18, fontWeight: '700', color: '#fff' },
   // Takeaways
   takeawayHeader: { alignItems: 'center', marginTop: 24, marginBottom: 32 },
@@ -785,26 +785,26 @@ const styles = StyleSheet.create({
   takeawayTitle: { fontSize: 22, fontWeight: '700', color: Colors.text.primary },
   takeawayTitleUrdu: { fontSize: 15, color: Colors.text.secondary, marginTop: 2 },
   takeawayList: { gap: 12, marginBottom: 32 },
-  takeawayItem: { flexDirection: 'row', alignItems: 'center', gap: 16, backgroundColor: Colors.bg.card, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: Colors.border },
-  takeawayItemIcon: { width: 40, height: 40, borderRadius: 8, backgroundColor: 'rgba(0,212,170,0.15)', alignItems: 'center', justifyContent: 'center' },
+  takeawayItem: { flexDirection: 'row', alignItems: 'center', gap: 16, backgroundColor: Colors.bg.card, borderRadius: 12, padding: 16, ...Shadow.card },
+  takeawayItemIcon: { width: 40, height: 40, borderRadius: 999, backgroundColor: Colors.pastel.mint, alignItems: 'center', justifyContent: 'center' },
   takeawayItemIconText: { fontSize: 20 },
   takeawayItemText: { flex: 1 },
   takeawayItemTextEn: { fontSize: 15, color: Colors.text.primary, fontWeight: '500', lineHeight: 20 },
   takeawayItemTextUrdu: { fontSize: 13, color: Colors.text.secondary, marginTop: 2, lineHeight: 18 },
-  impactCard: { backgroundColor: 'rgba(239,68,68,0.15)', borderRadius: 12, padding: 24, borderWidth: 1, borderColor: 'rgba(239,68,68,0.3)', marginBottom: 32 },
+  impactCard: { backgroundColor: Colors.dangerMuted, borderRadius: 20, padding: 24, marginBottom: 32 },
   impactHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
   impactIcon: { fontSize: 20 },
   impactTitle: { fontSize: 15, fontWeight: '700', color: Colors.danger },
   impactText: { fontSize: 13, color: Colors.text.primary, lineHeight: 20 },
-  impactDivider: { height: 1, backgroundColor: 'rgba(239,68,68,0.2)', marginVertical: 8 },
+  impactDivider: { height: 1, backgroundColor: 'rgba(217, 63, 68, 0.2)', marginVertical: 8 },
   impactUrdu: { fontSize: 13, color: Colors.text.secondary, lineHeight: 20, fontStyle: 'italic' },
-  completionCard: { alignItems: 'center', backgroundColor: 'rgba(16,185,129,0.15)', borderRadius: 16, padding: 32, borderWidth: 1, borderColor: 'rgba(16,185,129,0.3)', marginBottom: 24 },
+  completionCard: { alignItems: 'center', backgroundColor: Colors.successMuted, borderRadius: 20, padding: 32, marginBottom: 24 },
   completionBadge: { fontSize: 48, marginBottom: 8 },
   completionText: { fontSize: 18, fontWeight: '700', color: Colors.success },
-  doneBtn: { backgroundColor: Colors.accent.primary, paddingHorizontal: 32, paddingVertical: 18, borderRadius: 16, alignItems: 'center', marginTop: 8 },
+  doneBtn: { backgroundColor: Colors.accent.primary, paddingHorizontal: 32, paddingVertical: 17, borderRadius: 999, alignItems: 'center', marginTop: 8 },
   doneBtnText: { fontSize: 18, fontWeight: '700', color: Colors.text.inverse },
   // Daily
-  dailyCard: { backgroundColor: Colors.bg.card, borderRadius: 16, padding: 24, borderWidth: 1, borderColor: Colors.border, marginBottom: 24 },
+  dailyCard: { backgroundColor: Colors.pastel.peach, borderRadius: 22, padding: 24, marginBottom: 24 },
   dailyHeader: { flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 16 },
   dailyIcon: { fontSize: 32 },
   dailyTitle: { fontSize: 18, fontWeight: '700', color: Colors.text.primary },
@@ -812,19 +812,19 @@ const styles = StyleSheet.create({
   dailyDesc: { fontSize: 14, color: Colors.text.primary, lineHeight: 20, marginBottom: 4 },
   dailyDescUrdu: { fontSize: 13, color: Colors.text.secondary, lineHeight: 18, fontStyle: 'italic', marginBottom: 16 },
   dailyMeta: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 },
-  dailyPoints: { fontSize: 14, fontWeight: '700', color: Colors.accent.primary },
-  dailyStartBtn: { backgroundColor: Colors.accent.primary, paddingVertical: 16, borderRadius: 16, alignItems: 'center' },
+  dailyPoints: { fontSize: 14, fontWeight: '800', color: Colors.text.primary },
+  dailyStartBtn: { backgroundColor: Colors.accent.primary, paddingVertical: 16, borderRadius: 999, alignItems: 'center' },
   dailyStartText: { fontSize: 16, fontWeight: '700', color: Colors.text.inverse },
   weekHeader: { fontSize: 15, fontWeight: '700', color: Colors.text.primary, marginBottom: 12 },
   weekItem: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: Colors.border },
   weekIcon: { fontSize: 20 },
   weekContent: { flex: 1, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   weekTitle: { fontSize: 14, color: Colors.text.primary, flex: 1 },
-  weekPts: { fontSize: 12, color: Colors.accent.primary, fontWeight: '600' },
+  weekPts: { fontSize: 12, color: Colors.success, fontWeight: '700' },
   // Dashboard
-  dashCard: { backgroundColor: Colors.bg.card, borderRadius: 12, padding: 20, borderWidth: 1, borderColor: Colors.border, marginBottom: 20 },
+  dashCard: { backgroundColor: Colors.bg.card, borderRadius: 12, padding: 20, ...Shadow.card, marginBottom: 20 },
   dashCardTitle: { fontSize: 14, fontWeight: '600', color: Colors.text.primary, marginBottom: 12 },
-  dashProgressTrack: { height: 8, backgroundColor: Colors.bg.elevated, borderRadius: 999, overflow: 'hidden', marginBottom: 8 },
+  dashProgressTrack: { height: 10, backgroundColor: Colors.bg.elevated, borderRadius: 999, overflow: 'hidden', marginBottom: 8 },
   dashProgressFill: { height: '100%', backgroundColor: Colors.accent.primary, borderRadius: 999 },
   dashProgressPct: { fontSize: 12, color: Colors.text.muted, textAlign: 'right' },
   dashSectionTitle: { fontSize: 16, fontWeight: '700', color: Colors.text.primary, marginBottom: 12 },
@@ -835,55 +835,55 @@ const styles = StyleSheet.create({
   catBarFill: { height: '100%', borderRadius: 999 },
   catPct: { fontSize: 12, color: Colors.text.muted, width: 36, textAlign: 'right' },
   assessScoreRow: { flexDirection: 'row', gap: 12, marginBottom: 20 },
-  assessScoreCard: { flex: 1, backgroundColor: Colors.bg.card, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: Colors.border, alignItems: 'center' },
+  assessScoreCard: { flex: 1, backgroundColor: Colors.bg.card, borderRadius: 12, padding: 16, ...Shadow.card, alignItems: 'center' },
   assessScoreLabel: { fontSize: 11, color: Colors.text.muted, marginBottom: 4 },
   assessScoreValue: { fontSize: 24, fontWeight: '700', color: Colors.text.primary },
   badgesGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 24 },
-  badgeCard: { width: (SCREEN_W - 48 - 16) / 3, backgroundColor: Colors.bg.card, borderRadius: 12, padding: 12, borderWidth: 1, borderColor: Colors.border, alignItems: 'center', position: 'relative' },
+  badgeCard: { width: (SCREEN_W - 48 - 16) / 3, backgroundColor: Colors.bg.card, borderRadius: 12, padding: 12, ...Shadow.card, alignItems: 'center', position: 'relative' },
   badgeIcon: { fontSize: 24, marginBottom: 6 },
   badgeName: { fontSize: 10, color: Colors.text.primary, fontWeight: '600', textAlign: 'center', marginBottom: 2 },
   badgePts: { fontSize: 9, color: Colors.text.muted },
   badgeEarned: { position: 'absolute', top: 6, right: 6, fontSize: 12, color: Colors.success },
   // Stats footer
-  statsFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: 16, padding: 20, backgroundColor: Colors.bg.card, borderRadius: 12, borderWidth: 1, borderColor: Colors.border },
+  statsFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: 16, padding: 20, backgroundColor: Colors.bg.card, borderRadius: 12, ...Shadow.card },
   statItem: { alignItems: 'center', flex: 1 },
-  statValue: { fontSize: 20, fontWeight: '700', color: Colors.accent.primary },
+  statValue: { fontSize: 20, fontWeight: '800', color: Colors.text.primary },
   statLabel: { fontSize: 10, color: Colors.text.muted, marginTop: 2 },
   statDivider: { width: 1, height: 28, backgroundColor: Colors.border },
   // Intro
   introWrap: { alignItems: 'center', paddingTop: 32 },
-  introIconBig: { width: 80, height: 80, borderRadius: 24, alignItems: 'center', justifyContent: 'center', marginBottom: 24 },
+  introIconBig: { width: 84, height: 84, borderRadius: 999, alignItems: 'center', justifyContent: 'center', marginBottom: 24 },
   introIconText: { fontSize: 40 },
   introTitle: { fontSize: 28, fontWeight: '700', color: Colors.text.primary, textAlign: 'center' },
   introTitleUrdu: { fontSize: 15, color: Colors.text.secondary, marginTop: 4, textAlign: 'center' },
   introMetaRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 16, marginBottom: 24 },
   introDuration: { fontSize: 13, color: Colors.text.muted },
-  introLearnCard: { backgroundColor: Colors.bg.card, borderRadius: 12, padding: 24, width: '100%', borderWidth: 1, borderColor: Colors.border, marginBottom: 32 },
+  introLearnCard: { backgroundColor: Colors.bg.card, borderRadius: 20, padding: 24, width: '100%', marginBottom: 32, ...Shadow.card },
   introLearnLabel: { fontSize: 11, fontWeight: '600', color: Colors.accent.secondary, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 8 },
   introLearnText: { fontSize: 15, color: Colors.text.primary, lineHeight: 22 },
   introLearnUrdu: { fontSize: 13, color: Colors.text.secondary, lineHeight: 20, marginTop: 8, fontStyle: 'italic' },
-  introStartBtn: { backgroundColor: Colors.accent.primary, paddingHorizontal: 32, paddingVertical: 20, borderRadius: 16, width: '100%', alignItems: 'center' },
+  introStartBtn: { backgroundColor: Colors.accent.primary, paddingHorizontal: 32, paddingVertical: 18, borderRadius: 999, width: '100%', alignItems: 'center' },
   introStartText: { fontSize: 18, fontWeight: '700', color: Colors.text.inverse },
   // Assessment
   assessProgress: { marginBottom: 20 },
   assessProgressText: { fontSize: 12, color: Colors.text.muted, marginBottom: 6 },
-  assessProgressBar: { height: 4, backgroundColor: Colors.bg.elevated, borderRadius: 999, overflow: 'hidden' },
+  assessProgressBar: { height: 6, backgroundColor: Colors.bg.card, borderRadius: 999, overflow: 'hidden' },
   assessProgressFill: { height: '100%', backgroundColor: Colors.accent.primary, borderRadius: 999 },
-  assessCategoryBadge: { alignSelf: 'flex-start', backgroundColor: Colors.accent.secondaryMuted, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8, marginBottom: 16 },
+  assessCategoryBadge: { alignSelf: 'flex-start', backgroundColor: Colors.accent.secondaryMuted, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, marginBottom: 16 },
   assessCategoryText: { fontSize: 11, fontWeight: '600', color: Colors.accent.secondary },
   assessQuestion: { fontSize: 17, fontWeight: '600', color: Colors.text.primary, lineHeight: 24, marginBottom: 8 },
   assessQuestionUrdu: { fontSize: 14, color: Colors.text.secondary, lineHeight: 20, marginBottom: 24, fontStyle: 'italic' },
   assessOptions: { gap: 10, marginBottom: 24 },
-  assessOptionBtn: { backgroundColor: Colors.bg.card, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: Colors.border },
+  assessOptionBtn: { backgroundColor: Colors.bg.card, borderRadius: 16, padding: 16, borderWidth: 2, borderColor: 'transparent' },
   assessOptionText: { fontSize: 15, color: Colors.text.primary, lineHeight: 20 },
   assessOptionUrdu: { fontSize: 13, color: Colors.text.muted, marginTop: 4, fontStyle: 'italic' },
-  assessNextBtn: { backgroundColor: Colors.accent.primary, paddingVertical: 16, borderRadius: 16, alignItems: 'center' },
+  assessNextBtn: { backgroundColor: Colors.accent.primary, paddingVertical: 16, borderRadius: 999, alignItems: 'center' },
   assessNextText: { fontSize: 16, fontWeight: '700', color: Colors.text.inverse },
   // Assessment result
   assessmentResultWrap: { alignItems: 'center', paddingTop: 48 },
   assessmentResultIcon: { fontSize: 48, marginBottom: 16 },
   assessmentResultTitle: { fontSize: 24, fontWeight: '700', color: Colors.text.primary, marginBottom: 16 },
-  assessmentScore: { fontSize: 48, fontWeight: '800', color: Colors.accent.primary, marginBottom: 8 },
+  assessmentScore: { fontSize: 48, fontWeight: '800', color: Colors.text.primary, marginBottom: 8 },
   assessmentCorrect: { fontSize: 14, color: Colors.text.secondary, marginBottom: 24 },
   improvementCard: { borderRadius: 12, padding: 16, borderWidth: 1, marginBottom: 32, width: '100%', alignItems: 'center' },
   improvementLabel: { fontSize: 12, color: Colors.text.muted, marginBottom: 4 },

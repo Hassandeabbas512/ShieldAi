@@ -1,33 +1,50 @@
+/**
+ * ShieldAI theme — light, warm, pastel.
+ *
+ * Every key from the previous dark theme is kept (same names), so all
+ * existing screens keep compiling; only the values changed. New keys
+ * (pastel, shadow) are additive.
+ */
+
 export const Colors = {
   bg: {
-    primary: '#0A0E17',
-    card: '#131A2A',
-    elevated: '#1C2438',
-    input: '#0F1623',
+    primary: '#EFEAE4', // warm beige page background
+    card: '#FFFFFF', // white rounded cards
+    elevated: '#F5F1EC', // soft fills: tracks, inactive chips
+    input: '#F7F4F0', // text inputs inside cards
   },
   accent: {
-    primary: '#00D4AA',
-    secondary: '#3B82F6',
-    primaryMuted: 'rgba(0, 212, 170, 0.15)',
-    secondaryMuted: 'rgba(59, 130, 246, 0.15)',
+    primary: '#151515', // black: main buttons, active pills
+    secondary: '#5B5FD6', // indigo: links, info
+    primaryMuted: '#ECE7E1',
+    secondaryMuted: '#E4E5FC',
   },
-  danger: '#EF4444',
-  dangerMuted: 'rgba(239, 68, 68, 0.15)',
-  warning: '#F59E0B',
-  warningMuted: 'rgba(245, 158, 11, 0.15)',
-  success: '#10B981',
-  successMuted: 'rgba(16, 185, 129, 0.15)',
+  danger: '#D93F44',
+  dangerMuted: '#FCE4E3',
+  warning: '#B7791F',
+  warningMuted: '#FBF0CF',
+  success: '#2E9467',
+  successMuted: '#DDF2E7',
   text: {
-    primary: '#F1F5F9',
-    secondary: '#94A3B8',
-    muted: '#64748B',
-    inverse: '#0A0E17',
+    primary: '#161616',
+    secondary: '#5E5953',
+    muted: '#9C958E',
+    inverse: '#FFFFFF',
   },
-  border: '#1E293B',
+  border: '#ECE6DF',
   tabBar: {
-    bg: '#0D1321',
-    active: '#00D4AA',
-    inactive: '#64748B',
+    bg: '#FFFFFF',
+    active: '#151515',
+    inactive: '#9C958E',
+  },
+  /** Pastel tile colours, as in the reference design. */
+  pastel: {
+    lavender: '#D8DBFB',
+    lavenderDeep: '#B9BEF8',
+    peach: '#EFE3D4',
+    yellow: '#F1DF8C',
+    mint: '#CBE9DF',
+    rose: '#F6DCDC',
   },
 };
 
@@ -51,9 +68,20 @@ export const FontSize = {
 };
 
 export const BorderRadius = {
-  sm: 8,
-  md: 12,
-  lg: 16,
-  xl: 24,
+  sm: 10,
+  md: 16,
+  lg: 22,
+  xl: 28,
   full: 999,
+};
+
+/** Soft card shadow (iOS/web) + elevation (Android). */
+export const Shadow = {
+  card: {
+    shadowColor: '#5A4A3A',
+    shadowOpacity: 0.06,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 1,
+  },
 };
