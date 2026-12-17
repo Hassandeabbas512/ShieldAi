@@ -9,7 +9,8 @@ import {
   Share,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { Colors, Spacing, FontSize, BorderRadius } from '../src/theme/colors';
+import { Ionicons } from '@expo/vector-icons';
+import { Colors, Spacing, FontSize, BorderRadius, Shadow } from '../src/theme/colors';
 import { ThreatBadge } from '../src/components/ThreatBadge';
 import { AnalysisResult } from '../src/mocks/analysisResult';
 import { historyData } from '../src/mocks/historyData';
@@ -23,11 +24,11 @@ const threatColors = {
 // The backend returns inputType as 'text' | 'image' | 'audio' | 'url'.
 // The frontend also uses 'screenshot' as a tab key — map both.
 const inputTypeLabels: Record<string, string> = {
-  text: '📝 Text Analysis',
-  screenshot: '📸 Image Analysis',
-  image: '📸 Image Analysis',
-  audio: '🎤 Audio Analysis',
-  url: '🔗 URL Analysis',
+  text: 'Text Analysis',
+  screenshot: 'Image Analysis',
+  image: 'Image Analysis',
+  audio: 'Audio Analysis',
+  url: 'URL Analysis',
 };
 
 /**
@@ -76,7 +77,9 @@ export default function ResultScreen() {
   if (!result) {
     return (
       <View style={styles.errorContainer}>
-        <Text style={styles.errorIcon}>⚠️</Text>
+        <View style={styles.errorIcon}>
+          <Ionicons name="alert-circle-outline" size={28} color={Colors.danger} />
+        </View>
         <Text style={styles.errorTitle}>Result Unavailable</Text>
         <Text style={styles.errorSubtitle}>
           The analysis result could not be loaded.
@@ -123,7 +126,7 @@ export default function ResultScreen() {
       showsVerticalScrollIndicator={false}
     >
       {/* Threat Level Banner */}
-      <View style={[styles.threatBanner, { backgroundColor: colors.muted, borderColor: colors.main }]}>
+      <View style={[styles.threatBanner, { backgroundColor: colors.muted }]}>
         <View style={styles.threatBannerTop}>
           <ThreatBadge level={result.threatLevel} size="lg" />
           <View style={styles.confidenceContainer}>
@@ -140,7 +143,7 @@ export default function ResultScreen() {
       <View style={styles.metaRow}>
         <View style={styles.metaCard}>
           <Text style={styles.metaLabel}>Attack Type</Text>
-          <View style={[styles.attackChip, { backgroundColor: colors.muted, borderColor: colors.main }]}>
+          <View style={[styles.attackChip, { backgroundColor: colors.muted }]}>
             <Text style={[styles.attackChipText, { color: colors.main }]}>
               {result.attackType}
             </Text>
@@ -158,7 +161,9 @@ export default function ResultScreen() {
       {result.techniques.length > 0 && (
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionIcon}>🎭</Text>
+            <View style={styles.sectionIcon}>
+              <Ionicons name="layers-outline" size={15} color={Colors.text.inverse} />
+            </View>
             <Text style={styles.sectionTitle}>Manipulation Techniques Detected</Text>
           </View>
           <View style={styles.techniquesGrid}>
@@ -178,7 +183,9 @@ export default function ResultScreen() {
       {/* Detailed Explanation */}
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionIcon}>🔬</Text>
+          <View style={styles.sectionIcon}>
+            <Ionicons name="search-outline" size={15} color={Colors.text.inverse} />
+          </View>
           <Text style={styles.sectionTitle}>Detailed Analysis</Text>
         </View>
         <View style={styles.explanationCard}>
@@ -189,7 +196,9 @@ export default function ResultScreen() {
       {/* Recommendations */}
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionIcon}>✅</Text>
+          <View style={styles.sectionIcon}>
+            <Ionicons name="checkmark-circle" size={15} color={Colors.text.inverse} />
+          </View>
           <Text style={styles.sectionTitle}>Recommendations</Text>
         </View>
         <View style={styles.recsCard}>
@@ -206,7 +215,7 @@ export default function ResultScreen() {
 
       {/* Timestamp */}
       <View style={styles.timestampRow}>
-        <Text style={styles.timestampIcon}>🕐</Text>
+        <Ionicons name="time-outline" size={14} color={Colors.text.muted} />
         <Text style={styles.timestampText}>
           Analyzed on{' '}
           {new Date(result.timestamp).toLocaleDateString('en-US', {
@@ -226,7 +235,7 @@ export default function ResultScreen() {
           onPress={handleShare}
           activeOpacity={0.7}
         >
-          <Text style={styles.shareIcon}>📤</Text>
+          <Ionicons name="share-outline" size={18} color={Colors.text.primary} />
           <Text style={styles.shareText}>Share Report</Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -234,7 +243,7 @@ export default function ResultScreen() {
           onPress={handleAnalyzeAnother}
           activeOpacity={0.8}
         >
-          <Text style={styles.analyzeIcon}>🔍</Text>
+          <Ionicons name="scan" size={18} color={Colors.text.inverse} />
           <Text style={styles.analyzeText}>Analyze Another</Text>
         </TouchableOpacity>
       </View>
@@ -248,7 +257,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.bg.primary,
   },
   content: {
-    padding: Spacing.lg,
+    padding: Spacing.md + 4,
     paddingBottom: Spacing.xxl + Spacing.lg,
   },
   // Error state
@@ -260,7 +269,12 @@ const styles = StyleSheet.create({
     padding: Spacing.xl,
   },
   errorIcon: {
-    fontSize: 48,
+    width: 60,
+    height: 60,
+    borderRadius: BorderRadius.full,
+    backgroundColor: Colors.dangerMuted,
+    alignItems: 'center',
+    justifyContent: 'center',
     marginBottom: Spacing.md,
   },
   errorTitle: {
@@ -277,9 +291,9 @@ const styles = StyleSheet.create({
   },
   retryButton: {
     paddingHorizontal: Spacing.xl,
-    paddingVertical: Spacing.md,
+    paddingVertical: Spacing.md - 2,
     backgroundColor: Colors.accent.primary,
-    borderRadius: BorderRadius.md,
+    borderRadius: BorderRadius.full,
   },
   retryText: {
     fontSize: FontSize.md,
@@ -288,10 +302,9 @@ const styles = StyleSheet.create({
   },
   // Threat Banner
   threatBanner: {
-    borderRadius: BorderRadius.lg,
+    borderRadius: BorderRadius.xl,
     padding: Spacing.lg,
-    borderWidth: 1,
-    marginBottom: Spacing.lg,
+    marginBottom: Spacing.md,
   },
   threatBannerTop: {
     flexDirection: 'row',
@@ -303,7 +316,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
   },
   confidenceScore: {
-    fontSize: FontSize.hero,
+    fontSize: FontSize.hero + 4,
     fontWeight: '800',
   },
   confidenceLabel: {
@@ -314,7 +327,7 @@ const styles = StyleSheet.create({
   threatSummary: {
     fontSize: FontSize.md,
     color: Colors.text.primary,
-    fontWeight: '500',
+    fontWeight: '600',
     lineHeight: 22,
   },
   // Meta Row
@@ -326,33 +339,29 @@ const styles = StyleSheet.create({
   metaCard: {
     flex: 1,
     backgroundColor: Colors.bg.card,
-    borderRadius: BorderRadius.md,
+    borderRadius: BorderRadius.lg,
     padding: Spacing.md,
-    borderWidth: 1,
-    borderColor: Colors.border,
+    ...Shadow.card,
   },
   metaLabel: {
     fontSize: FontSize.xs,
     color: Colors.text.muted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
     marginBottom: Spacing.sm,
   },
   metaValue: {
     fontSize: FontSize.sm,
     color: Colors.text.primary,
-    fontWeight: '500',
+    fontWeight: '600',
   },
   attackChip: {
     borderRadius: BorderRadius.full,
     paddingHorizontal: Spacing.sm + 4,
-    paddingVertical: 4,
-    borderWidth: 1,
+    paddingVertical: 5,
     alignSelf: 'flex-start',
   },
   attackChipText: {
     fontSize: FontSize.sm,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   // Sections
   section: {
@@ -362,13 +371,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.sm,
-    marginBottom: Spacing.md,
+    marginBottom: Spacing.sm + 4,
   },
   sectionIcon: {
-    fontSize: 20,
+    width: 28,
+    height: 28,
+    borderRadius: BorderRadius.full,
+    backgroundColor: Colors.accent.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   sectionTitle: {
-    fontSize: FontSize.lg,
+    fontSize: FontSize.md,
     fontWeight: '700',
     color: Colors.text.primary,
   },
@@ -378,20 +392,18 @@ const styles = StyleSheet.create({
   },
   techniqueCard: {
     backgroundColor: Colors.bg.card,
-    borderRadius: BorderRadius.md,
+    borderRadius: BorderRadius.lg,
     padding: Spacing.md,
-    borderWidth: 1,
-    borderColor: Colors.border,
   },
   techniqueHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.sm,
-    marginBottom: Spacing.sm,
+    marginBottom: Spacing.xs + 2,
   },
   techniqueDot: {
-    width: 10,
-    height: 10,
+    width: 8,
+    height: 8,
     borderRadius: BorderRadius.full,
   },
   techniqueName: {
@@ -407,23 +419,19 @@ const styles = StyleSheet.create({
   // Explanation
   explanationCard: {
     backgroundColor: Colors.bg.card,
-    borderRadius: BorderRadius.md,
+    borderRadius: BorderRadius.lg,
     padding: Spacing.md,
-    borderWidth: 1,
-    borderColor: Colors.border,
   },
   explanationText: {
-    fontSize: FontSize.md,
+    fontSize: FontSize.md - 1,
     color: Colors.text.secondary,
-    lineHeight: 24,
+    lineHeight: 23,
   },
   // Recommendations
   recsCard: {
-    backgroundColor: Colors.bg.card,
-    borderRadius: BorderRadius.md,
+    backgroundColor: Colors.pastel.mint,
+    borderRadius: BorderRadius.lg,
     padding: Spacing.md,
-    borderWidth: 1,
-    borderColor: Colors.border,
     gap: Spacing.md,
   },
   recItem: {
@@ -434,7 +442,7 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: BorderRadius.full,
-    backgroundColor: Colors.accent.primaryMuted,
+    backgroundColor: Colors.bg.card,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 1,
@@ -442,7 +450,7 @@ const styles = StyleSheet.create({
   recBulletText: {
     fontSize: FontSize.xs,
     fontWeight: '700',
-    color: Colors.accent.primary,
+    color: Colors.text.primary,
   },
   recText: {
     flex: 1,
@@ -455,12 +463,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: Spacing.sm,
-    marginBottom: Spacing.lg,
+    gap: Spacing.xs + 2,
+    marginBottom: Spacing.md,
     paddingVertical: Spacing.sm,
-  },
-  timestampIcon: {
-    fontSize: 14,
   },
   timestampText: {
     fontSize: FontSize.xs,
@@ -468,21 +473,16 @@ const styles = StyleSheet.create({
   },
   // Actions
   actions: {
-    gap: Spacing.sm,
+    gap: Spacing.sm + 2,
   },
   shareButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: Colors.bg.card,
-    borderRadius: BorderRadius.md,
-    paddingVertical: Spacing.md,
-    borderWidth: 1,
-    borderColor: Colors.border,
+    borderRadius: BorderRadius.full,
+    paddingVertical: Spacing.md - 1,
     gap: Spacing.sm,
-  },
-  shareIcon: {
-    fontSize: 18,
   },
   shareText: {
     fontSize: FontSize.md,
@@ -494,12 +494,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: Colors.accent.primary,
-    borderRadius: BorderRadius.md,
-    paddingVertical: Spacing.md,
+    borderRadius: BorderRadius.full,
+    paddingVertical: Spacing.md - 1,
     gap: Spacing.sm,
-  },
-  analyzeIcon: {
-    fontSize: 18,
   },
   analyzeText: {
     fontSize: FontSize.md,

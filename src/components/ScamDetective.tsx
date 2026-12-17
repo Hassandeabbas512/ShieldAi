@@ -13,7 +13,7 @@ import React, { useState, useCallback } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity, ScrollView, LayoutAnimation, Platform, UIManager, SafeAreaView,
 } from 'react-native';
-import { Colors, Spacing, FontSize, BorderRadius } from '../theme/colors';
+import { Colors, Spacing, FontSize, BorderRadius, Shadow } from '../theme/colors';
 import { DETECTIVE_SCENARIOS, RED_FLAG_TYPE_META, type DetectiveScenario, type RedFlag } from '../data/detectiveScenarios';
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -84,11 +84,11 @@ export function ScamDetective({ scenario, onComplete, onBack }: Props) {
       let borderColor = 'transparent';
 
       if (isFound) {
-        bgColor = 'rgba(16, 185, 129, 0.2)';
+        bgColor = Colors.successMuted;
         borderColor = Colors.success;
       } else if (isWrong) {
-        bgColor = 'rgba(239, 68, 68, 0.1)';
-        borderColor = 'rgba(239, 68, 68, 0.3)';
+        bgColor = Colors.dangerMuted;
+        borderColor = 'rgba(217, 63, 68, 0.35)';
       }
 
       return (
@@ -143,7 +143,7 @@ export function ScamDetective({ scenario, onComplete, onBack }: Props) {
             </View>
             <View style={styles.scoreRow}>
               <Text style={styles.scoreLabel}>Score</Text>
-              <Text style={[styles.scoreValue, { color: Colors.accent.primary }]}>
+              <Text style={[styles.scoreValue, { color: Colors.accent.secondary }]}>
                 {Math.max(0, totalFlags * 10 - wrongTaps.length * 5)}
               </Text>
             </View>
@@ -288,59 +288,59 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   backBtn: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, paddingHorizontal: 24 },
   backBtnText: { fontSize: 15, color: Colors.accent.secondary, fontWeight: '600' },
-  content: { padding: 24, paddingBottom: 80 },
-  instructionCard: { backgroundColor: Colors.bg.card, borderRadius: 12, padding: 16, marginBottom: 20, borderWidth: 1, borderColor: Colors.border },
+  content: { padding: 24, paddingBottom: 40 },
+  instructionCard: { backgroundColor: Colors.pastel.lavenderDeep, borderRadius: 20, padding: 16, marginBottom: 20 },
   instructionIcon: { fontSize: 24, marginBottom: 8 },
   instructionText: { fontSize: 14, color: Colors.text.primary, lineHeight: 20 },
   instructionUrdu: { fontSize: 13, color: Colors.text.secondary, lineHeight: 18, marginTop: 6, fontStyle: 'italic' },
   progressRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 12, paddingHorizontal: 4 },
-  progressLabel: { fontSize: 13, fontWeight: '600', color: Colors.accent.primary },
+  progressLabel: { fontSize: 13, fontWeight: '700', color: Colors.text.primary },
   wrongTapsLabel: { fontSize: 12, color: Colors.warning },
-  phoneSim: { backgroundColor: Colors.bg.card, borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: Colors.border, marginBottom: 20 },
-  phoneSimHeader: { flexDirection: 'row', justifyContent: 'space-between', padding: 12, backgroundColor: Colors.bg.elevated, borderBottomWidth: 1, borderBottomColor: Colors.border },
+  phoneSim: { backgroundColor: Colors.bg.card, borderRadius: 20, overflow: 'hidden', marginBottom: 20, ...Shadow.card },
+  phoneSimHeader: { flexDirection: 'row', justifyContent: 'space-between', padding: 12, paddingHorizontal: 16, backgroundColor: Colors.bg.elevated },
   phoneSimType: { fontSize: 12, fontWeight: '600', color: Colors.text.secondary },
   phoneSimTime: { fontSize: 11, color: Colors.text.muted },
   phoneSimBody: { padding: 16 },
   phoneSimSender: { fontSize: 15, fontWeight: '700', color: Colors.text.primary, marginBottom: 10 },
   messageWrap: {},
-  messageBubble: { backgroundColor: 'rgba(59, 130, 246, 0.1)', borderRadius: 12, padding: 14, borderLeftWidth: 3, borderLeftColor: Colors.accent.secondary },
+  messageBubble: { backgroundColor: Colors.pastel.lavender, borderRadius: 16, padding: 14 },
   messageWordsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 2 },
-  wordContainer: { paddingHorizontal: 4, paddingVertical: 2, borderRadius: 4, margin: 1 },
+  wordContainer: { paddingHorizontal: 4, paddingVertical: 2, borderRadius: 6, margin: 1 },
   wordText: { fontSize: 15, lineHeight: 24 },
-  flagPopup: { borderRadius: 12, padding: 16, borderWidth: 1, marginBottom: 16, backgroundColor: Colors.bg.card },
-  flagPopupHeader: { borderRadius: 8, padding: 12, marginBottom: 12 },
+  flagPopup: { borderRadius: 20, padding: 16, borderWidth: 1, marginBottom: 16, backgroundColor: Colors.bg.card },
+  flagPopupHeader: { borderRadius: 12, padding: 12, marginBottom: 12 },
   flagPopupType: { fontSize: 12, fontWeight: '700', marginBottom: 4 },
   flagPopupText: { fontSize: 14, color: Colors.text.primary, fontStyle: 'italic' },
   flagPopupExplanation: { fontSize: 14, color: Colors.text.primary, lineHeight: 20 },
   flagPopupExplanationUrdu: { fontSize: 13, color: Colors.text.secondary, lineHeight: 18, marginTop: 8, fontStyle: 'italic' },
-  hintCard: { flexDirection: 'row', gap: 12, backgroundColor: 'rgba(59, 130, 246, 0.15)', borderRadius: 12, padding: 16, borderWidth: 1, borderColor: 'rgba(59, 130, 246, 0.3)' },
+  hintCard: { flexDirection: 'row', gap: 12, backgroundColor: Colors.accent.secondaryMuted, borderRadius: 20, padding: 16 },
   hintIcon: { fontSize: 20 },
   hintText: { flex: 1, fontSize: 13, color: Colors.text.primary, lineHeight: 20 },
   resultHeader: { alignItems: 'center', marginTop: 32, marginBottom: 24 },
   resultIcon: { fontSize: 48, marginBottom: 12 },
   resultTitle: { fontSize: 22, fontWeight: '700', color: Colors.text.primary, textAlign: 'center' },
   resultTitleUrdu: { fontSize: 15, color: Colors.text.secondary, marginTop: 4, textAlign: 'center' },
-  scoreCard: { backgroundColor: Colors.bg.card, borderRadius: 12, padding: 20, borderWidth: 1, borderColor: Colors.border, marginBottom: 24 },
+  scoreCard: { backgroundColor: Colors.bg.card, borderRadius: 12, padding: 20, ...Shadow.card, marginBottom: 24 },
   scoreRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 8 },
   scoreLabel: { fontSize: 14, color: Colors.text.secondary },
   scoreValue: { fontSize: 16, fontWeight: '700', color: Colors.text.primary },
   flagsSection: { marginBottom: 24 },
   sectionTitle: { fontSize: 16, fontWeight: '700', color: Colors.text.primary, marginBottom: 12 },
-  flagCard: { backgroundColor: Colors.bg.card, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: Colors.border, marginBottom: 10 },
-  flagTypeBadge: { alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, marginBottom: 8 },
+  flagCard: { backgroundColor: Colors.bg.card, borderRadius: 12, padding: 16, ...Shadow.card, marginBottom: 10 },
+  flagTypeBadge: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, marginBottom: 8 },
   flagTypeText: { fontSize: 11, fontWeight: '600' },
   flagText: { fontSize: 14, color: Colors.text.primary, fontStyle: 'italic', marginBottom: 6 },
   flagExplanation: { fontSize: 13, color: Colors.text.secondary, lineHeight: 20 },
   flagExplanationUrdu: { fontSize: 12, color: Colors.text.muted, lineHeight: 18, marginTop: 6, fontStyle: 'italic' },
-  safeCard: { flexDirection: 'row', gap: 12, backgroundColor: Colors.bg.card, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: 'rgba(16, 185, 129, 0.3)', marginBottom: 10 },
+  safeCard: { flexDirection: 'row', gap: 12, backgroundColor: Colors.successMuted, borderRadius: 18, padding: 16, marginBottom: 10 },
   safeIcon: { fontSize: 20 },
   safeContent: { flex: 1 },
   safeText: { fontSize: 14, color: Colors.text.primary, fontStyle: 'italic', marginBottom: 4 },
   safeExplanation: { fontSize: 13, color: Colors.text.secondary, lineHeight: 20 },
-  coachingCard: { flexDirection: 'row', gap: 12, backgroundColor: 'rgba(0, 212, 170, 0.1)', borderRadius: 12, padding: 16, borderWidth: 1, borderColor: 'rgba(0, 212, 170, 0.3)', marginBottom: 24 },
+  coachingCard: { flexDirection: 'row', gap: 12, backgroundColor: Colors.pastel.mint, borderRadius: 20, padding: 16, marginBottom: 24 },
   coachingIcon: { fontSize: 20 },
   coachingTip: { flex: 1, fontSize: 14, color: Colors.text.primary, lineHeight: 20 },
   coachingTipUrdu: { flex: 1, fontSize: 13, color: Colors.text.secondary, lineHeight: 18, marginTop: 8, fontStyle: 'italic' },
-  doneBtn: { backgroundColor: Colors.accent.primary, paddingHorizontal: 32, paddingVertical: 16, borderRadius: 16, alignItems: 'center' },
+  doneBtn: { backgroundColor: Colors.accent.primary, paddingHorizontal: 32, paddingVertical: 16, borderRadius: 999, alignItems: 'center' },
   doneBtnText: { fontSize: 16, fontWeight: '700', color: Colors.text.inverse },
 });
