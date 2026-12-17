@@ -36,10 +36,10 @@ const tabs: { key: InputTab; label: string; sub: string; icon: IconName; bg: str
   { key: 'text', label: 'Message', sub: 'Email · SMS · Chat', icon: 'chatbubble-ellipses-outline', bg: Colors.bg.card },
   { key: 'screenshot', label: 'Screenshot', sub: 'OCR upload', icon: 'image-outline', bg: Colors.bg.card },
   { key: 'audio', label: 'Audio', sub: 'Call transcript', icon: 'call-outline', bg: Colors.bg.card },
-  { key: 'url', label: 'Link', sub: 'Link check', icon: 'link-outline', bg: Colors.bg.card },
 ];
 
-const TAB_KEYS: InputTab[] = ['text', 'screenshot', 'audio', 'url'];
+// Link (URL) checking is out of project scope, so it is not offered in the app.
+const TAB_KEYS: InputTab[] = ['text', 'screenshot', 'audio'];
 
 const textChannels = [
   { key: 'email', label: 'Email', icon: 'mail-outline' as IconName },
@@ -435,7 +435,7 @@ export default function AnalyzeScreen() {
     return (
       <View>
         {/* Risk score + verdict badge */}
-        <View style={[vStyles.verdictCard, { backgroundColor: colors.muted }]}>
+        <View style={[vStyles.verdictCard, { borderLeftColor: colors.main }]}>
           <View style={vStyles.verdictTop}>
             <ThreatBadge level={level} size="lg" />
             <View style={vStyles.scoreWrap}>
@@ -470,7 +470,6 @@ export default function AnalyzeScreen() {
             {techniques.map((t, i) => (
               <View key={i} style={vStyles.triggerCard}>
                 <View style={vStyles.triggerHeader}>
-                  <View style={[vStyles.triggerDot, { backgroundColor: colors.main }]} />
                   <Text style={vStyles.triggerName}>{t?.name ?? 'Unnamed tactic'}</Text>
                 </View>
                 <Text style={vStyles.triggerDesc}>{t?.description ?? ''}</Text>
@@ -485,7 +484,7 @@ export default function AnalyzeScreen() {
             renderHighlighted(content, tokens)
           ) : (
             <Text style={vStyles.mutedNote}>
-              Highlighting is only available for text and links.
+              Highlighting is only available for text messages.
             </Text>
           )}
         </View>
@@ -945,6 +944,9 @@ const vStyles = StyleSheet.create({
     lineHeight: 19,
   },
   verdictCard: {
+    backgroundColor: Colors.bg.card,
+    ...Shadow.card,
+    borderLeftWidth: 4,
     borderRadius: BorderRadius.lg,
     padding: Spacing.md + 2,
   },
@@ -960,7 +962,7 @@ const vStyles = StyleSheet.create({
   scoreTrack: {
     height: 8,
     borderRadius: BorderRadius.full,
-    backgroundColor: 'rgba(255, 255, 255, 0.7)',
+    backgroundColor: Colors.bg.elevated,
     overflow: 'hidden',
     marginBottom: Spacing.sm + 2,
   },

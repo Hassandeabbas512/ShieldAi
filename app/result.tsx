@@ -13,7 +13,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Colors, Spacing, FontSize, BorderRadius, Shadow } from '../src/theme/colors';
 import { ThreatBadge } from '../src/components/ThreatBadge';
 import { AnalysisResult } from '../src/mocks/analysisResult';
-import { historyData } from '../src/mocks/historyData';
+import { findInHistory, loadHistory } from '../src/services/historyStore';
 
 const threatColors = {
   high: { main: Colors.danger, muted: Colors.dangerMuted },
@@ -36,7 +36,7 @@ const inputTypeLabels: Record<string, string> = {
  *
  * Priority:
  *  1. resultJson param  — fresh analysis from the Analyze screen (real backend data)
- *  2. id param          — history deep-link (still uses local mock history)
+ *  2. id param          — a saved check from the on-device history
  */
 function resolveResult(
   resultJson?: string,
@@ -53,7 +53,7 @@ function resolveResult(
 
   // History deep-link fallback
   if (id) {
-    const found = historyData.find((item) => item.id === id);
+    const found = findInHistory(id);
     if (found) return found;
   }
 
@@ -67,11 +67,23 @@ export default function ResultScreen() {
     id?: string;
   }>();
 
-  const result = React.useMemo(
-    () => resolveResult(params.resultJson, params.id),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
+  const [result, setResult] = React.useState<AnalysisResult | null>(() =>
+    resolveResult(params.resultJson, params.id),
   );
+  // History not loaded yet (e.g. opened from Home right after app start): load it once.
+  const [loadingSaved, setLoadingSaved] = React.useState(!result && !!params.id);
+  React.useEffect(() => {
+    if (result || !params.id) return;
+    loadHistory().then(() => {
+      setResult(resolveResult(undefined, params.id));
+      setLoadingSaved(false);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (loadingSaved) {
+    return <View style={styles.container} />;
+  }
 
   // Edge-case: result couldn't be resolved (e.g. corrupted param)
   if (!result) {
@@ -126,7 +138,7 @@ export default function ResultScreen() {
       showsVerticalScrollIndicator={false}
     >
       {/* Threat Level Banner */}
-      <View style={[styles.threatBanner, { backgroundColor: colors.muted }]}>
+      <View style={[styles.threatBanner, { borderLeftColor: colors.main }]}>
         <View style={styles.threatBannerTop}>
           <ThreatBadge level={result.threatLevel} size="lg" />
           <View style={styles.confidenceContainer}>
@@ -143,8 +155,8 @@ export default function ResultScreen() {
       <View style={styles.metaRow}>
         <View style={styles.metaCard}>
           <Text style={styles.metaLabel}>Attack type</Text>
-          <View style={[styles.attackChip, { backgroundColor: colors.muted }]}>
-            <Text style={[styles.attackChipText, { color: colors.main }]}>
+          <View style={styles.attackChip}>
+            <Text style={styles.attackChipText}>
               {result.attackType}
             </Text>
           </View>
@@ -167,7 +179,6 @@ export default function ResultScreen() {
             {result.techniques.map((technique, index) => (
               <View key={index} style={styles.techniqueCard}>
                 <View style={styles.techniqueHeader}>
-                  <View style={[styles.techniqueDot, { backgroundColor: colors.main }]} />
                   <Text style={styles.techniqueName}>{technique.name}</Text>
                 </View>
                 <Text style={styles.techniqueDesc}>{technique.description}</Text>
@@ -291,6 +302,9 @@ const styles = StyleSheet.create({
   },
   // Threat Banner
   threatBanner: {
+    backgroundColor: Colors.bg.card,
+    ...Shadow.card,
+    borderLeftWidth: 4,
     borderRadius: BorderRadius.lg,
     padding: Spacing.md + 4,
     marginBottom: Spacing.md,
@@ -342,15 +356,11 @@ const styles = StyleSheet.create({
     color: Colors.text.primary,
     fontWeight: '600',
   },
-  attackChip: {
-    borderRadius: BorderRadius.full,
-    paddingHorizontal: Spacing.sm + 4,
-    paddingVertical: 5,
-    alignSelf: 'flex-start',
-  },
+  attackChip: {},
   attackChipText: {
     fontSize: FontSize.sm,
     fontWeight: '700',
+    color: Colors.text.primary,
   },
   // Sections
   section: {

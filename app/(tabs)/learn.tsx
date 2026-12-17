@@ -395,27 +395,11 @@ export default function LearnScreen() {
       <ScrollView style={styles.container} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {/* Header with level + points */}
         <View style={styles.hubHeader}>
-          <View style={styles.hubHeaderLeft}>
-            <View style={styles.hubLevelIcon}>
-              <Ionicons name="ribbon-outline" size={22} color={Colors.text.inverse} />
-            </View>
-            <View>
-              <Text style={styles.hubLevelName}>{level.name}</Text>
-              <Text style={styles.hubLevelUrdu}>{level.nameUrdu}</Text>
-            </View>
-          </View>
-          <View style={styles.hubHeaderRight}>
-            <View style={styles.pointsBadge}>
-              <Text style={styles.pointsValue}>{totalPoints}</Text>
-              <Text style={styles.pointsLabel}>PTS</Text>
-            </View>
-            {streak > 1 && (
-              <View style={styles.streakBadge}>
-                <Ionicons name="flame-outline" size={14} color={Colors.warning} />
-                <Text style={styles.streakText}>{streak}</Text>
-              </View>
-            )}
-          </View>
+          <Text style={styles.hubTitle}>Learn</Text>
+          <Text style={styles.hubSubtitle}>
+            Level: {level.name} ({level.nameUrdu}) · {totalPoints} points
+            {streak > 1 ? ` · ${streak}-day streak` : ''}
+          </Text>
         </View>
 
         {/* Level progress bar */}
@@ -493,17 +477,14 @@ export default function LearnScreen() {
                 const done = completedModules.has(m.id);
                 return (
                   <TouchableOpacity key={m.id} style={[styles.moduleCard, done && { borderColor: Colors.success, borderWidth: 1.5 }]} activeOpacity={0.8} onPress={() => startModule(m)}>
-                    {done && <View style={styles.completedBadge}><Ionicons name="checkmark" size={13} color="#fff" /></View>}
+                    {done && <Ionicons name="checkmark-circle" size={18} color={Colors.success} style={styles.completedBadge} />}
                     <View style={styles.moduleIconWrap}>
                       <Ionicons name={topicIcon(m.id)} size={22} color={Colors.text.primary} />
                     </View>
                     <Text style={styles.moduleTitle} numberOfLines={1}>{m.title}</Text>
                     <Text style={styles.moduleTitleUrdu} numberOfLines={1}>{m.titleUrdu}</Text>
                     <View style={styles.moduleMeta}>
-                      <View style={[styles.diffBadge, { backgroundColor: m.difficulty === 'Beginner' ? Colors.successMuted : m.difficulty === 'Intermediate' ? Colors.warningMuted : Colors.dangerMuted }]}>
-                        <Text style={[styles.diffText, { color: m.difficulty === 'Beginner' ? Colors.success : m.difficulty === 'Intermediate' ? Colors.warning : Colors.danger }]}>{m.difficulty}</Text>
-                      </View>
-                      <Text style={styles.moduleDuration}>{m.duration}</Text>
+                      <Text style={styles.moduleDuration}>{m.difficulty} · {m.duration}</Text>
                     </View>
                   </TouchableOpacity>
                 );
@@ -523,17 +504,14 @@ export default function LearnScreen() {
                 const done = completedDetectives.has(s.id);
                 return (
                   <TouchableOpacity key={s.id} style={[styles.moduleCard, done && { borderColor: Colors.success, borderWidth: 1.5 }]} activeOpacity={0.8} onPress={() => startDetective(s)}>
-                    {done && <View style={styles.completedBadge}><Ionicons name="checkmark" size={13} color="#fff" /></View>}
+                    {done && <Ionicons name="checkmark-circle" size={18} color={Colors.success} style={styles.completedBadge} />}
                     <View style={styles.moduleIconWrap}>
                       <Ionicons name={topicIcon(s.id)} size={22} color={Colors.text.primary} />
                     </View>
                     <Text style={styles.moduleTitle} numberOfLines={1}>{s.title}</Text>
                     <Text style={styles.moduleTitleUrdu} numberOfLines={1}>{s.titleUrdu}</Text>
                     <View style={styles.moduleMeta}>
-                      <View style={[styles.diffBadge, { backgroundColor: s.isScam ? Colors.dangerMuted : Colors.successMuted }]}>
-                        <Text style={[styles.diffText, { color: s.isScam ? Colors.danger : Colors.success }]}>{s.isScam ? 'Scam' : 'Legit'}</Text>
-                      </View>
-                      <Text style={styles.moduleDuration}>{s.redFlags.length} flags</Text>
+                      <Text style={styles.moduleDuration}>{s.isScam ? 'Scam' : 'Legit'} · {s.redFlags.length} flags</Text>
                     </View>
                   </TouchableOpacity>
                 );
@@ -560,9 +538,7 @@ export default function LearnScreen() {
               <Text style={styles.dailyDesc}>{daily.description}</Text>
               <Text style={styles.dailyDescUrdu}>{daily.descriptionUrdu}</Text>
               <View style={styles.dailyMeta}>
-                <View style={[styles.diffBadge, { backgroundColor: daily.difficulty === 'Beginner' ? Colors.successMuted : daily.difficulty === 'Intermediate' ? Colors.warningMuted : Colors.dangerMuted }]}>
-                  <Text style={[styles.diffText, { color: daily.difficulty === 'Beginner' ? Colors.success : daily.difficulty === 'Intermediate' ? Colors.warning : Colors.danger }]}>{daily.difficulty}</Text>
-                </View>
+                <Text style={styles.moduleDuration}>{daily.difficulty}</Text>
                 <Text style={styles.dailyPoints}>+{daily.points} pts</Text>
               </View>
               <TouchableOpacity style={styles.dailyStartBtn} activeOpacity={0.8} onPress={() => {
@@ -663,11 +639,15 @@ export default function LearnScreen() {
               {BADGES.map(b => {
                 const earned = badgesEarned.has(b.id);
                 return (
-                  <View key={b.id} style={[styles.badgeCard, !earned && { opacity: 0.3 }]}>
-                    <Ionicons name="ribbon-outline" size={22} color={Colors.text.primary} style={{ marginBottom: 6 }} />
+                  <View key={b.id} style={[styles.badgeCard, !earned && { opacity: 0.55 }]}>
+                    <Ionicons
+                      name={earned ? 'checkmark-circle-outline' : 'lock-closed-outline'}
+                      size={20}
+                      color={earned ? Colors.success : Colors.text.muted}
+                      style={{ marginBottom: 6 }}
+                    />
                     <Text style={styles.badgeName} numberOfLines={1}>{b.name}</Text>
                     <Text style={styles.badgePts}>+{b.points}</Text>
-                    {earned && <Ionicons name="checkmark-circle" size={14} color={Colors.success} style={styles.badgeEarned} />}
                   </View>
                 );
               })}
@@ -697,7 +677,9 @@ const styles = StyleSheet.create({
   backBtn: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingVertical: 8, marginBottom: 8 },
   backBtnText: { fontSize: 15, color: Colors.accent.secondary, fontWeight: '600' },
   // Hub header
-  hubHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
+  hubHeader: { marginBottom: 12, marginTop: 4 },
+  hubTitle: { fontSize: 22, fontWeight: '700', color: Colors.text.primary },
+  hubSubtitle: { fontSize: 13, color: Colors.text.secondary, marginTop: 4 },
   hubHeaderLeft: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   hubHeaderRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   hubLevelIcon: { width: 40, height: 40, borderRadius: 10, backgroundColor: Colors.accent.primary, alignItems: 'center', justifyContent: 'center' },
@@ -741,7 +723,7 @@ const styles = StyleSheet.create({
   // Grid
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 8 },
   moduleCard: { width: (SCREEN_W - 48 - 12) / 2, backgroundColor: Colors.bg.card, borderRadius: 14, padding: 14, position: 'relative', ...Shadow.card },
-  completedBadge: { position: 'absolute', top: 8, right: 8, width: 22, height: 22, borderRadius: 999, backgroundColor: Colors.success, alignItems: 'center', justifyContent: 'center', zIndex: 1 },
+  completedBadge: { position: 'absolute', top: 10, right: 10 },
   completedBadgeText: { color: '#fff', fontSize: 13, fontWeight: '700' },
   moduleIconWrap: { width: 42, height: 42, borderRadius: 10, backgroundColor: Colors.bg.elevated, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
   moduleIcon: { fontSize: 26 },
@@ -750,7 +732,7 @@ const styles = StyleSheet.create({
   moduleMeta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   diffBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
   diffText: { fontSize: 10, fontWeight: '600' },
-  moduleDuration: { fontSize: 10, color: Colors.text.muted },
+  moduleDuration: { fontSize: 12, color: Colors.text.muted },
   // Scenario
   scenarioLabel: { fontSize: 15, fontWeight: '600', color: Colors.text.secondary, marginBottom: 16 },
   phoneSim: { backgroundColor: Colors.bg.card, borderRadius: 14, overflow: 'hidden', marginBottom: 28, ...Shadow.card },
