@@ -8,7 +8,8 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Colors, Spacing, FontSize, BorderRadius } from '../src/theme/colors';
+import { Ionicons } from '@expo/vector-icons';
+import { Colors, Spacing, FontSize, BorderRadius, Shadow } from '../src/theme/colors';
 
 type Language = 'en' | 'ur';
 
@@ -35,7 +36,7 @@ export default function SettingsScreen() {
       {/* Profile Header */}
       <View style={styles.profileCard}>
         <View style={styles.avatar}>
-          <Text style={styles.avatarText}>🛡️</Text>
+          <Ionicons name="shield-checkmark" size={26} color={Colors.text.inverse} />
         </View>
         <View>
           <Text style={styles.profileName}>Security Analyst</Text>
@@ -48,7 +49,9 @@ export default function SettingsScreen() {
       <View style={styles.sectionCard}>
         <View style={styles.settingRow}>
           <View style={styles.settingInfo}>
-            <Text style={styles.settingIcon}>🔔</Text>
+            <View style={[styles.settingIcon, { backgroundColor: Colors.pastel.lavender }]}>
+              <Ionicons name="notifications-outline" size={18} color={Colors.text.primary} />
+            </View>
             <View style={styles.settingText}>
               <Text style={styles.settingTitle}>Push Notifications</Text>
               <Text style={styles.settingDesc}>
@@ -59,8 +62,8 @@ export default function SettingsScreen() {
           <Switch
             value={pushNotifications}
             onValueChange={setPushNotifications}
-            trackColor={{ false: Colors.bg.elevated, true: Colors.accent.primaryMuted }}
-            thumbColor={pushNotifications ? Colors.accent.primary : Colors.text.muted}
+            trackColor={{ false: Colors.border, true: Colors.accent.primary }}
+            thumbColor={Colors.bg.card}
           />
         </View>
       </View>
@@ -70,7 +73,9 @@ export default function SettingsScreen() {
       <View style={styles.sectionCard}>
         <View style={styles.settingRow}>
           <View style={styles.settingInfo}>
-            <Text style={styles.settingIcon}>💾</Text>
+            <View style={[styles.settingIcon, { backgroundColor: Colors.pastel.mint }]}>
+              <Ionicons name="save-outline" size={18} color={Colors.text.primary} />
+            </View>
             <View style={styles.settingText}>
               <Text style={styles.settingTitle}>Save History Locally</Text>
               <Text style={styles.settingDesc}>
@@ -81,8 +86,8 @@ export default function SettingsScreen() {
           <Switch
             value={saveHistory}
             onValueChange={setSaveHistory}
-            trackColor={{ false: Colors.bg.elevated, true: Colors.accent.primaryMuted }}
-            thumbColor={saveHistory ? Colors.accent.primary : Colors.text.muted}
+            trackColor={{ false: Colors.border, true: Colors.accent.primary }}
+            thumbColor={Colors.bg.card}
           />
         </View>
 
@@ -95,7 +100,9 @@ export default function SettingsScreen() {
           activeOpacity={0.7}
         >
           <View style={styles.settingInfo}>
-            <Text style={styles.settingIcon}>🌐</Text>
+            <View style={[styles.settingIcon, { backgroundColor: Colors.pastel.peach }]}>
+              <Ionicons name="globe-outline" size={18} color={Colors.text.primary} />
+            </View>
             <View style={styles.settingText}>
               <Text style={styles.settingTitle}>Primary Analysis Language</Text>
               <Text style={styles.settingDesc}>
@@ -105,8 +112,13 @@ export default function SettingsScreen() {
           </View>
           <View style={styles.langChip}>
             <Text style={styles.langChipText}>
-              {selectedLang?.label} {languagePickerOpen ? '▲' : '▼'}
+              {selectedLang?.label}
             </Text>
+            <Ionicons
+              name={languagePickerOpen ? 'chevron-up' : 'chevron-down'}
+              size={13}
+              color={Colors.text.secondary}
+            />
           </View>
         </TouchableOpacity>
 
@@ -138,7 +150,7 @@ export default function SettingsScreen() {
                   <Text style={styles.langOptionNative}>{lang.native}</Text>
                 </View>
                 {language === lang.key && (
-                  <Text style={styles.checkmark}>✓</Text>
+                  <Ionicons name="checkmark-circle" size={20} color={Colors.accent.primary} />
                 )}
               </TouchableOpacity>
             ))}
@@ -151,7 +163,9 @@ export default function SettingsScreen() {
       <View style={styles.sectionCard}>
         <View style={styles.privacyItem}>
           <View style={styles.privacyHeader}>
-            <Text style={styles.privacyIcon}>🔐</Text>
+            <View style={[styles.privacyIcon, { backgroundColor: Colors.pastel.lavender }]}>
+              <Ionicons name="lock-closed-outline" size={16} color={Colors.text.primary} />
+            </View>
             <Text style={styles.privacyTitle}>On-Device Processing</Text>
           </View>
           <Text style={styles.privacyText}>
@@ -164,7 +178,9 @@ export default function SettingsScreen() {
 
         <View style={styles.privacyItem}>
           <View style={styles.privacyHeader}>
-            <Text style={styles.privacyIcon}>🗑️</Text>
+            <View style={[styles.privacyIcon, { backgroundColor: Colors.pastel.rose }]}>
+              <Ionicons name="trash-outline" size={16} color={Colors.text.primary} />
+            </View>
             <Text style={styles.privacyTitle}>Data Retention</Text>
           </View>
           <Text style={styles.privacyText}>
@@ -177,7 +193,9 @@ export default function SettingsScreen() {
 
         <View style={styles.privacyItem}>
           <View style={styles.privacyHeader}>
-            <Text style={styles.privacyIcon}>🛡️</Text>
+            <View style={[styles.privacyIcon, { backgroundColor: Colors.pastel.mint }]}>
+              <Ionicons name="shield-checkmark-outline" size={16} color={Colors.text.primary} />
+            </View>
             <Text style={styles.privacyTitle}>Secure Architecture</Text>
           </View>
           <Text style={styles.privacyText}>
@@ -223,33 +241,26 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.bg.primary,
   },
   content: {
-    padding: Spacing.lg,
+    padding: Spacing.md + 4,
     paddingBottom: Spacing.xxl + Spacing.lg,
   },
   // Profile Card
   profileCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.bg.card,
-    borderRadius: BorderRadius.lg,
-    padding: Spacing.lg,
+    backgroundColor: Colors.pastel.lavenderDeep,
+    borderRadius: BorderRadius.xl,
+    padding: Spacing.md + 4,
     marginBottom: Spacing.lg,
-    borderWidth: 1,
-    borderColor: Colors.border,
     gap: Spacing.md,
   },
   avatar: {
     width: 56,
     height: 56,
     borderRadius: BorderRadius.full,
-    backgroundColor: Colors.accent.primaryMuted,
+    backgroundColor: Colors.accent.primary,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: Colors.accent.primary,
-  },
-  avatarText: {
-    fontSize: 28,
   },
   profileName: {
     fontSize: FontSize.lg,
@@ -258,7 +269,7 @@ const styles = StyleSheet.create({
   },
   profileRole: {
     fontSize: FontSize.sm,
-    color: Colors.text.muted,
+    color: Colors.text.secondary,
     marginTop: 2,
   },
   // Section Labels
@@ -266,18 +277,17 @@ const styles = StyleSheet.create({
     fontSize: FontSize.xs,
     fontWeight: '700',
     color: Colors.text.muted,
-    letterSpacing: 1,
+    letterSpacing: 0.8,
     marginBottom: Spacing.sm,
-    marginLeft: Spacing.xs,
+    marginLeft: Spacing.sm,
   },
   // Section Card
   sectionCard: {
     backgroundColor: Colors.bg.card,
-    borderRadius: BorderRadius.md,
-    borderWidth: 1,
-    borderColor: Colors.border,
+    borderRadius: BorderRadius.lg,
     marginBottom: Spacing.lg,
     overflow: 'hidden',
+    ...Shadow.card,
   },
   // Setting Rows
   settingRow: {
@@ -294,7 +304,11 @@ const styles = StyleSheet.create({
     marginRight: Spacing.sm,
   },
   settingIcon: {
-    fontSize: 22,
+    width: 38,
+    height: 38,
+    borderRadius: BorderRadius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   settingText: {
     flex: 1,
@@ -317,33 +331,36 @@ const styles = StyleSheet.create({
   },
   // Language Selector
   langChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
     paddingHorizontal: Spacing.sm + 4,
-    paddingVertical: 4,
+    paddingVertical: 6,
     borderRadius: BorderRadius.full,
     backgroundColor: Colors.bg.elevated,
-    borderWidth: 1,
-    borderColor: Colors.border,
   },
   langChipText: {
     fontSize: FontSize.sm,
     color: Colors.text.secondary,
-    fontWeight: '500',
+    fontWeight: '600',
   },
   langOptions: {
     padding: Spacing.sm,
-    gap: Spacing.xs,
+    paddingTop: 0,
+    gap: Spacing.xs + 2,
   },
   langOption: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: Spacing.sm + 4,
-    borderRadius: BorderRadius.sm,
+    borderRadius: BorderRadius.md,
     backgroundColor: Colors.bg.elevated,
+    borderWidth: 1.5,
+    borderColor: 'transparent',
   },
   langOptionActive: {
-    backgroundColor: Colors.accent.primaryMuted,
-    borderWidth: 1,
+    backgroundColor: Colors.bg.card,
     borderColor: Colors.accent.primary,
   },
   langOptionText: {
@@ -352,18 +369,12 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   langOptionTextActive: {
-    color: Colors.accent.primary,
     fontWeight: '700',
   },
   langOptionNative: {
     fontSize: FontSize.xs,
     color: Colors.text.muted,
     marginTop: 2,
-  },
-  checkmark: {
-    fontSize: FontSize.lg,
-    color: Colors.accent.primary,
-    fontWeight: '700',
   },
   // Privacy Section
   privacyItem: {
@@ -372,11 +383,15 @@ const styles = StyleSheet.create({
   privacyHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.sm,
+    gap: Spacing.sm + 2,
     marginBottom: Spacing.sm,
   },
   privacyIcon: {
-    fontSize: 18,
+    width: 32,
+    height: 32,
+    borderRadius: BorderRadius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   privacyTitle: {
     fontSize: FontSize.md,
@@ -402,7 +417,7 @@ const styles = StyleSheet.create({
   aboutValue: {
     fontSize: FontSize.md,
     color: Colors.text.primary,
-    fontWeight: '500',
+    fontWeight: '600',
   },
   // Footer
   footer: {

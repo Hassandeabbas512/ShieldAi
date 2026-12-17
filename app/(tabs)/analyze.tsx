@@ -1,4 +1,4 @@
-﻿import React, { useState, useCallback } from 'react';
+﻿import React, { useState, useCallback, useEffect } from 'react';
 import {
   AudioModule,
   useAudioRecorder,
@@ -18,29 +18,33 @@ import {
   Platform,
   useWindowDimensions,
 } from 'react-native';
-import { useRouter, useFocusEffect } from 'expo-router';
-import { Colors, Spacing, FontSize, BorderRadius } from '../../src/theme/colors';
+import { useRouter, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { Colors, Spacing, FontSize, BorderRadius, Shadow } from '../../src/theme/colors';
 import { ThreatBadge } from '../../src/components/ThreatBadge';
 import { getLastAnalysis, type LastAnalysis } from '../../src/services/lastAnalysis';
 
 type InputTab = 'text' | 'screenshot' | 'audio' | 'url';
+type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
 /**
  * Tab keys are intentionally unchanged ('text' | 'screenshot' | 'audio' | 'url')
  * so the scanning-screen param contract and backend channel mapping behave
  * exactly as before. Labels/wording are presentation only.
  */
-const tabs: { key: InputTab; label: string; sub: string; icon: string }[] = [
-  { key: 'text', label: 'Message', sub: 'Email · SMS · Chat', icon: '📝' },
-  { key: 'screenshot', label: 'Screenshot', sub: 'OCR upload', icon: '📸' },
-  { key: 'audio', label: 'Audio', sub: 'Call transcript', icon: '🎤' },
-  { key: 'url', label: 'URL', sub: 'Link check', icon: '🔗' },
+const tabs: { key: InputTab; label: string; sub: string; icon: IconName; bg: string }[] = [
+  { key: 'text', label: 'Message', sub: 'Email · SMS · Chat', icon: 'chatbubble-ellipses-outline', bg: Colors.pastel.lavender },
+  { key: 'screenshot', label: 'Screenshot', sub: 'OCR upload', icon: 'image-outline', bg: Colors.pastel.mint },
+  { key: 'audio', label: 'Audio', sub: 'Call transcript', icon: 'call-outline', bg: Colors.pastel.yellow },
+  { key: 'url', label: 'Link', sub: 'Link check', icon: 'link-outline', bg: Colors.pastel.peach },
 ];
 
+const TAB_KEYS: InputTab[] = ['text', 'screenshot', 'audio', 'url'];
+
 const textChannels = [
-  { key: 'email', label: 'Email', icon: '✉️' },
-  { key: 'sms', label: 'SMS', icon: '💬' },
-  { key: 'chat', label: 'WhatsApp / Chat', icon: '🟢' },
+  { key: 'email', label: 'Email', icon: 'mail-outline' as IconName },
+  { key: 'sms', label: 'SMS', icon: 'chatbox-ellipses-outline' as IconName },
+  { key: 'chat', label: 'WhatsApp / Chat', icon: 'logo-whatsapp' as IconName },
 ] as const;
 
 const threatColors: Record<string, { main: string; muted: string }> = {
@@ -85,6 +89,15 @@ export default function AnalyzeScreen() {
   const [textInput, setTextInput] = useState('');
   const [urlInput, setUrlInput] = useState('');
   const [textChannel, setTextChannel] = useState<(typeof textChannels)[number]['key']>('email');
+
+  // Optional `tab` param from the Home quick actions: preselects an input tab.
+  // Only switches the visible tab; input state and the analyze flow are untouched.
+  const { tab: tabParam, t: tabNonce } = useLocalSearchParams<{ tab?: string; t?: string }>();
+  useEffect(() => {
+    if (tabParam && (TAB_KEYS as string[]).includes(tabParam)) {
+      setActiveTab(tabParam as InputTab);
+    }
+  }, [tabParam, tabNonce]);
 
   // Image state: store the full asset from the picker
   const [imageAsset, setImageAsset] = useState<{
@@ -225,19 +238,22 @@ export default function AnalyzeScreen() {
 
       {/* Cosmetic channel chips — only affect placeholder wording */}
       <View style={styles.channelRow}>
-        {textChannels.map((ch) => (
-          <TouchableOpacity
-            key={ch.key}
-            style={[styles.channelChip, textChannel === ch.key && styles.channelChipActive]}
-            onPress={() => setTextChannel(ch.key)}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.channelChipIcon}>{ch.icon}</Text>
-            <Text style={[styles.channelChipLabel, textChannel === ch.key && styles.channelChipLabelActive]}>
-              {ch.label}
-            </Text>
-          </TouchableOpacity>
-        ))}
+        {textChannels.map((ch) => {
+          const on = textChannel === ch.key;
+          return (
+            <TouchableOpacity
+              key={ch.key}
+              style={[styles.channelChip, on && styles.channelChipActive]}
+              onPress={() => setTextChannel(ch.key)}
+              activeOpacity={0.7}
+            >
+              <Ionicons name={ch.icon} size={13} color={on ? Colors.text.inverse : Colors.text.secondary} />
+              <Text style={[styles.channelChipLabel, on && styles.channelChipLabelActive]}>
+                {ch.label}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
       </View>
 
       <TextInput
@@ -275,7 +291,9 @@ export default function AnalyzeScreen() {
       >
         {imageAsset ? (
           <View style={styles.fileSelected}>
-            <Text style={styles.fileIcon}>🖼️</Text>
+            <View style={[styles.fileIconWrap, { backgroundColor: Colors.pastel.mint }]}>
+              <Ionicons name="image-outline" size={20} color={Colors.text.primary} />
+            </View>
             <Text style={styles.fileName} numberOfLines={1}>
               {imageAsset.filename}
             </Text>
@@ -283,12 +301,14 @@ export default function AnalyzeScreen() {
               onPress={() => setImageAsset(null)}
               style={styles.removeBtn}
             >
-              <Text style={styles.removeBtnText}>✕</Text>
+              <Ionicons name="close" size={16} color={Colors.danger} />
             </TouchableOpacity>
           </View>
         ) : (
           <View style={styles.uploadPlaceholder}>
-            <Text style={styles.uploadIcon}>📤</Text>
+            <View style={[styles.uploadIconWrap, { backgroundColor: Colors.pastel.mint }]}>
+              <Ionicons name="cloud-upload-outline" size={24} color={Colors.text.primary} />
+            </View>
             <Text style={styles.uploadTitle}>Tap to select image</Text>
             <Text style={styles.uploadSubtitle}>PNG, JPG up to 10MB</Text>
           </View>
@@ -308,7 +328,9 @@ export default function AnalyzeScreen() {
       {audioUri ? (
         <View style={[styles.uploadArea, { minHeight: 80 }]}>
           <View style={styles.fileSelected}>
-            <Text style={styles.fileIcon}>🎵</Text>
+            <View style={[styles.fileIconWrap, { backgroundColor: Colors.pastel.yellow }]}>
+              <Ionicons name="musical-notes-outline" size={20} color={Colors.text.primary} />
+            </View>
             <Text style={styles.fileName} numberOfLines={1}>
               Recording ready
             </Text>
@@ -316,14 +338,16 @@ export default function AnalyzeScreen() {
               onPress={() => setAudioUri(null)}
               style={styles.removeBtn}
             >
-              <Text style={styles.removeBtnText}>✕</Text>
+              <Ionicons name="close" size={16} color={Colors.danger} />
             </TouchableOpacity>
           </View>
         </View>
       ) : (
         <View style={[styles.uploadArea, { minHeight: 80 }]}>
           <View style={styles.uploadPlaceholder}>
-            <Text style={styles.uploadIcon}>🎙️</Text>
+            <View style={[styles.uploadIconWrap, { backgroundColor: Colors.pastel.yellow }]}>
+              <Ionicons name="mic-outline" size={24} color={Colors.text.primary} />
+            </View>
             <Text style={styles.uploadTitle}>Use the Record button below</Text>
             <Text style={styles.uploadSubtitle}>MP3, M4A, WAV up to 25MB</Text>
           </View>
@@ -334,13 +358,13 @@ export default function AnalyzeScreen() {
       <TouchableOpacity
         style={[
           styles.recordButton,
-          isRecording && { borderColor: Colors.danger, backgroundColor: Colors.dangerMuted },
+          isRecording && { backgroundColor: Colors.danger },
         ]}
         onPress={toggleRecording}
         activeOpacity={0.7}
       >
-        <View style={[styles.recordDot, isRecording && { backgroundColor: Colors.danger }]} />
-        <Text style={styles.recordText}>
+        <View style={[styles.recordDot, isRecording && { backgroundColor: Colors.text.inverse }]} />
+        <Text style={[styles.recordText, isRecording && { color: Colors.text.inverse }]}>
           {isRecording ? 'Stop Recording' : 'Record Live Audio'}
         </Text>
       </TouchableOpacity>
@@ -380,16 +404,18 @@ export default function AnalyzeScreen() {
   };
 
   // ---------------------------------------------------------------------------
-  // XAI verdict pane (output)
+  // XAI verdict (output) — same fields and fallbacks as before
   // ---------------------------------------------------------------------------
-  const renderVerdictPane = () => {
+  const renderVerdictContent = () => {
     if (!last) {
       return (
         <View style={vStyles.emptyWrap}>
-          <Text style={vStyles.emptyIcon}>🛡️</Text>
+          <View style={vStyles.emptyIcon}>
+            <Ionicons name="shield-checkmark-outline" size={26} color={Colors.accent.secondary} />
+          </View>
           <Text style={vStyles.emptyTitle}>No verdict yet</Text>
           <Text style={vStyles.emptyText}>
-            Submit content on the left. The explainable threat verdict — risk score,
+            Submit content to analyze. The explainable threat verdict — risk score,
             attack vector, highlighted manipulation triggers, and defense steps —
             will appear here after each analysis.
           </Text>
@@ -412,9 +438,9 @@ export default function AnalyzeScreen() {
       .filter((n): n is string => typeof n === 'string' && n.length > 2);
 
     return (
-      <ScrollView style={vStyles.paneScroll} contentContainerStyle={vStyles.paneContent} showsVerticalScrollIndicator={false}>
+      <View>
         {/* Risk score + verdict badge */}
-        <View style={[vStyles.verdictCard, { borderColor: colors.main, backgroundColor: colors.muted }]}>
+        <View style={[vStyles.verdictCard, { backgroundColor: colors.muted }]}>
           <View style={vStyles.verdictTop}>
             <ThreatBadge level={level} size="lg" />
             <View style={vStyles.scoreWrap}>
@@ -430,7 +456,7 @@ export default function AnalyzeScreen() {
 
         {/* Attack vector */}
         <View style={vStyles.metaRow}>
-          <View style={[vStyles.metaCard, { borderColor: colors.main }]}>
+          <View style={vStyles.metaCard}>
             <Text style={vStyles.metaLabel}>Attack Vector</Text>
             <Text style={[vStyles.metaValue, { color: colors.main }]}>{attackType}</Text>
           </View>
@@ -441,7 +467,7 @@ export default function AnalyzeScreen() {
         </View>
 
         {/* Highlighted manipulation triggers in analyzed content */}
-        <Text style={vStyles.paneSectionTitle}>🎭 Manipulation Triggers</Text>
+        <Text style={vStyles.paneSectionTitle}>Manipulation Triggers</Text>
         {techniques.length === 0 ? (
           <Text style={vStyles.mutedNote}>No manipulation triggers were flagged.</Text>
         ) : (
@@ -458,7 +484,7 @@ export default function AnalyzeScreen() {
           </View>
         )}
 
-        <Text style={vStyles.paneSectionTitle}>🖍️ Trigger Highlights in Content</Text>
+        <Text style={vStyles.paneSectionTitle}>Trigger Highlights in Content</Text>
         <View style={vStyles.contentCard}>
           {content ? (
             renderHighlighted(content, tokens)
@@ -472,7 +498,7 @@ export default function AnalyzeScreen() {
         {/* Why it is dangerous */}
         {explanation ? (
           <>
-            <Text style={vStyles.paneSectionTitle}>🔬 Why This Verdict</Text>
+            <Text style={vStyles.paneSectionTitle}>Why This Verdict</Text>
             <View style={vStyles.contentCard}>
               <Text style={vStyles.contentText}>{explanation}</Text>
             </View>
@@ -480,7 +506,7 @@ export default function AnalyzeScreen() {
         ) : null}
 
         {/* Defense steps */}
-        <Text style={vStyles.paneSectionTitle}>✅ Defense Steps</Text>
+        <Text style={vStyles.paneSectionTitle}>Defense Steps</Text>
         <View style={vStyles.recCard}>
           {recommendations.length === 0 ? (
             <Text style={vStyles.mutedNote}>No defense steps were returned.</Text>
@@ -495,90 +521,144 @@ export default function AnalyzeScreen() {
             ))
           )}
         </View>
-      </ScrollView>
+      </View>
     );
   };
 
+  const verdictHeader = (
+    <View style={vStyles.paneHeader}>
+      <View style={vStyles.paneHeaderIcon}>
+        <Ionicons name="sparkles" size={15} color={Colors.text.inverse} />
+      </View>
+      <Text style={vStyles.paneHeaderTitle}>Explainable AI Threat Verdict</Text>
+    </View>
+  );
+
   // ---------------------------------------------------------------------------
-  // Layout: split pane on desktop, stacked on small screens
+  // Input pane
   // ---------------------------------------------------------------------------
-  const inputPane = (
-    <ScrollView
-      style={styles.scroll}
-      contentContainerStyle={styles.scrollContent}
-      showsVerticalScrollIndicator={false}
-      keyboardShouldPersistTaps="handled"
-    >
-      <Text style={styles.paneTitle}>Multi-Channel Scanner</Text>
+  const inputBody = (
+    <>
+      <Text style={styles.paneTitle}>Scanner</Text>
       <Text style={styles.paneSubtitle}>Choose a channel and submit suspicious content</Text>
 
-      {/* Segmented Tabs */}
+      {/* Hero card */}
+      <View style={styles.heroCard}>
+        <View style={styles.heroIcon}>
+          <Ionicons name="sparkles" size={18} color={Colors.text.inverse} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.heroTitle}>Is this a scam?</Text>
+          <Text style={styles.heroSub}>Paste anything, get an instant AI verdict</Text>
+        </View>
+      </View>
+
+      {/* Input type tiles (same keys as before) */}
+      <View style={styles.sectionHeader}>
+        <Text style={styles.sectionTitle}>What do you want to check?</Text>
+      </View>
       <View style={styles.segmentedControl}>
-        {tabs.map((tab) => (
-          <TouchableOpacity
-            key={tab.key}
-            style={[
-              styles.segment,
-              activeTab === tab.key && styles.segmentActive,
-            ]}
-            onPress={() => setActiveTab(tab.key)}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.segmentIcon}>{tab.icon}</Text>
-            <Text style={[styles.segmentLabel, activeTab === tab.key && styles.segmentLabelActive]}>
-              {tab.label}
-            </Text>
-            <Text style={[styles.segmentSub, activeTab === tab.key && styles.segmentLabelActive]}>
-              {tab.sub}
-            </Text>
-          </TouchableOpacity>
-        ))}
+        {tabs.map((tab) => {
+          const on = activeTab === tab.key;
+          return (
+            <TouchableOpacity
+              key={tab.key}
+              style={[styles.segment, { backgroundColor: tab.bg }, on && styles.segmentActive]}
+              onPress={() => setActiveTab(tab.key)}
+              activeOpacity={0.8}
+            >
+              <View style={[styles.segmentIconWrap, on && styles.segmentIconWrapActive]}>
+                <Ionicons name={tab.icon} size={18} color={on ? Colors.text.inverse : Colors.text.primary} />
+              </View>
+              <Text style={styles.segmentLabel}>{tab.label}</Text>
+              <Text style={styles.segmentSub} numberOfLines={1}>{tab.sub}</Text>
+            </TouchableOpacity>
+          );
+        })}
       </View>
 
       {/* Input Content */}
-      {renderContent()}
+      <View style={styles.inputCard}>{renderContent()}</View>
 
       {/* Info Banner */}
       <View style={styles.infoBanner}>
-        <Text style={styles.infoIcon}>🔒</Text>
+        <Ionicons name="lock-closed-outline" size={15} color={Colors.accent.secondary} />
         <Text style={styles.infoText}>
           Your data is sent securely to the ShieldAI analysis server and never stored permanently.
         </Text>
       </View>
-    </ScrollView>
+    </>
   );
+
+  const ctaButton = (
+    <TouchableOpacity
+      style={[styles.ctaButton, !canAnalyze() && styles.ctaButtonDisabled]}
+      onPress={handleAnalyze}
+      activeOpacity={0.8}
+      disabled={!canAnalyze()}
+    >
+      <Ionicons name="shield-checkmark" size={19} color={canAnalyze() ? Colors.text.inverse : Colors.text.muted} />
+      <Text style={[styles.ctaText, !canAnalyze() && styles.ctaTextDisabled]}>
+        Analyze Threat
+      </Text>
+    </TouchableOpacity>
+  );
+
+  // ---------------------------------------------------------------------------
+  // Layout: split pane on desktop, one scrolling column on phones
+  // ---------------------------------------------------------------------------
+  if (isDesktop) {
+    return (
+      <KeyboardAvoidingView
+        style={[styles.container, styles.containerRow]}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <View style={[styles.pane, styles.paneSplitLeft]}>
+          <ScrollView
+            style={styles.scroll}
+            contentContainerStyle={[styles.scrollContent, styles.scrollContentDesktop]}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+          >
+            {inputBody}
+          </ScrollView>
+          <View style={styles.ctaContainer}>{ctaButton}</View>
+        </View>
+
+        <View style={styles.pane}>
+          <ScrollView
+            style={styles.scroll}
+            contentContainerStyle={[styles.scrollContent, styles.scrollContentDesktop]}
+            showsVerticalScrollIndicator={false}
+          >
+            {verdictHeader}
+            {renderVerdictContent()}
+          </ScrollView>
+        </View>
+      </KeyboardAvoidingView>
+    );
+  }
 
   return (
     <KeyboardAvoidingView
-      style={[styles.container, isDesktop && styles.containerRow]}
+      style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <View style={[styles.pane, isDesktop && styles.paneSplitLeft]}>
-        {inputPane}
-      </View>
-
-      <View style={[styles.pane, styles.paneOutput, isDesktop && styles.paneSplitRight]}>
-        <View style={vStyles.paneHeader}>
-          <Text style={vStyles.paneHeaderIcon}>🧠</Text>
-          <Text style={vStyles.paneHeaderTitle}>Explainable AI Threat Verdict</Text>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        {inputBody}
+        <View style={styles.mobileVerdict}>
+          {verdictHeader}
+          {renderVerdictContent()}
         </View>
-        <View style={vStyles.paneBody}>{renderVerdictPane()}</View>
-      </View>
+      </ScrollView>
 
       {/* CTA Button - Fixed at bottom */}
-      <View style={[styles.ctaContainer, isDesktop && styles.ctaContainerRow]}>
-        <TouchableOpacity
-          style={[styles.ctaButton, !canAnalyze() && styles.ctaButtonDisabled]}
-          onPress={handleAnalyze}
-          activeOpacity={0.8}
-          disabled={!canAnalyze()}
-        >
-          <Text style={styles.ctaIcon}>🛡️</Text>
-          <Text style={[styles.ctaText, !canAnalyze() && styles.ctaTextDisabled]}>
-            Analyze Threat
-          </Text>
-        </TouchableOpacity>
-      </View>
+      <View style={styles.ctaContainer}>{ctaButton}</View>
     </KeyboardAvoidingView>
   );
 }
@@ -600,72 +680,113 @@ const styles = StyleSheet.create({
     borderRightWidth: 1,
     borderRightColor: Colors.border,
   },
-  paneSplitRight: {},
-  paneOutput: {
-    backgroundColor: Colors.bg.primary,
-  },
   scroll: {
     flex: 1,
   },
   scrollContent: {
+    padding: Spacing.md + 4,
+    paddingBottom: Spacing.lg,
+  },
+  scrollContentDesktop: {
     padding: Spacing.lg,
-    paddingBottom: Spacing.xl,
+    maxWidth: 680,
+    width: '100%',
+    alignSelf: 'center',
   },
   paneTitle: {
     fontSize: FontSize.xxl,
     fontWeight: '800',
     color: Colors.text.primary,
+    marginTop: Spacing.xs,
   },
   paneSubtitle: {
     fontSize: FontSize.sm,
     color: Colors.text.secondary,
     marginTop: 2,
+    marginBottom: Spacing.md,
+  },
+  heroCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm + 4,
+    backgroundColor: Colors.pastel.lavenderDeep,
+    borderRadius: BorderRadius.lg,
+    padding: Spacing.md,
     marginBottom: Spacing.lg,
+  },
+  heroIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: BorderRadius.full,
+    backgroundColor: Colors.accent.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  heroTitle: {
+    fontSize: FontSize.md,
+    fontWeight: '700',
+    color: Colors.text.primary,
+  },
+  heroSub: {
+    fontSize: FontSize.xs,
+    color: Colors.text.secondary,
+    marginTop: 2,
+  },
+  sectionHeader: {
+    marginBottom: Spacing.sm + 2,
+  },
+  sectionTitle: {
+    fontSize: FontSize.md,
+    fontWeight: '700',
+    color: Colors.text.primary,
   },
   segmentedControl: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    backgroundColor: Colors.bg.card,
-    borderRadius: BorderRadius.md,
-    padding: 4,
-    marginBottom: Spacing.lg,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    gap: 4,
+    gap: Spacing.sm,
+    marginBottom: Spacing.md,
   },
   segment: {
-    flexBasis: '24%',
-    flexGrow: 1,
-    flexDirection: 'column',
+    flex: 1,
     alignItems: 'center',
-    paddingVertical: Spacing.sm + 2,
-    borderRadius: BorderRadius.sm,
-    gap: 2,
+    paddingVertical: Spacing.sm + 4,
+    paddingHorizontal: 4,
+    borderRadius: BorderRadius.md,
+    borderWidth: 2,
+    borderColor: 'transparent',
+    gap: 3,
   },
   segmentActive: {
-    backgroundColor: Colors.accent.primaryMuted,
-    borderWidth: 1,
     borderColor: Colors.accent.primary,
   },
-  segmentIcon: {
-    fontSize: 18,
+  segmentIconWrap: {
+    width: 36,
+    height: 36,
+    borderRadius: BorderRadius.full,
+    backgroundColor: 'rgba(255, 255, 255, 0.65)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 2,
+  },
+  segmentIconWrapActive: {
+    backgroundColor: Colors.accent.primary,
   },
   segmentLabel: {
     fontSize: FontSize.xs,
     fontWeight: '700',
-    color: Colors.text.muted,
-    letterSpacing: 0.3,
+    color: Colors.text.primary,
   },
   segmentSub: {
     fontSize: 9,
-    color: Colors.text.muted,
+    color: Colors.text.secondary,
   },
-  segmentLabelActive: {
-    color: Colors.accent.primary,
+  inputCard: {
+    backgroundColor: Colors.bg.card,
+    borderRadius: BorderRadius.lg,
+    padding: Spacing.md,
+    marginBottom: Spacing.md,
+    ...Shadow.card,
   },
-  tabContent: {
-    marginBottom: Spacing.lg,
-  },
+  tabContent: {},
   channelRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -677,18 +798,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     paddingHorizontal: Spacing.sm + 4,
-    paddingVertical: Spacing.xs + 2,
+    paddingVertical: Spacing.xs + 3,
     borderRadius: BorderRadius.full,
-    backgroundColor: Colors.bg.input,
-    borderWidth: 1,
-    borderColor: Colors.border,
+    backgroundColor: Colors.bg.elevated,
   },
   channelChipActive: {
-    backgroundColor: Colors.accent.secondaryMuted,
-    borderColor: Colors.accent.secondary,
-  },
-  channelChipIcon: {
-    fontSize: 12,
+    backgroundColor: Colors.accent.primary,
   },
   channelChipLabel: {
     fontSize: FontSize.xs,
@@ -696,10 +811,10 @@ const styles = StyleSheet.create({
     color: Colors.text.secondary,
   },
   channelChipLabelActive: {
-    color: Colors.accent.secondary,
+    color: Colors.text.inverse,
   },
   inputLabel: {
-    fontSize: FontSize.lg,
+    fontSize: FontSize.md,
     fontWeight: '700',
     color: Colors.text.primary,
     marginBottom: Spacing.xs,
@@ -708,17 +823,15 @@ const styles = StyleSheet.create({
     fontSize: FontSize.sm,
     color: Colors.text.secondary,
     marginBottom: Spacing.md,
-    lineHeight: 20,
+    lineHeight: 19,
   },
   textArea: {
     backgroundColor: Colors.bg.input,
     borderRadius: BorderRadius.md,
-    borderWidth: 1,
-    borderColor: Colors.border,
     padding: Spacing.md,
     fontSize: FontSize.md,
     color: Colors.text.primary,
-    minHeight: 180,
+    minHeight: 170,
     lineHeight: 22,
   },
   charCount: {
@@ -731,10 +844,8 @@ const styles = StyleSheet.create({
   },
   urlInput: {
     backgroundColor: Colors.bg.input,
-    borderRadius: BorderRadius.md,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    padding: Spacing.md,
+    borderRadius: BorderRadius.full,
+    paddingHorizontal: Spacing.md + 2,
     fontSize: FontSize.md,
     color: Colors.text.primary,
     height: 52,
@@ -751,16 +862,20 @@ const styles = StyleSheet.create({
   },
   uploadPlaceholder: {
     alignItems: 'center',
-    padding: Spacing.xl,
+    padding: Spacing.lg,
   },
-  uploadIcon: {
-    fontSize: 36,
-    marginBottom: Spacing.sm,
+  uploadIconWrap: {
+    width: 52,
+    height: 52,
+    borderRadius: BorderRadius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: Spacing.sm + 2,
   },
   uploadTitle: {
     fontSize: FontSize.md,
     fontWeight: '600',
-    color: Colors.text.secondary,
+    color: Colors.text.primary,
     marginBottom: Spacing.xs,
   },
   uploadSubtitle: {
@@ -774,8 +889,12 @@ const styles = StyleSheet.create({
     width: '100%',
     gap: Spacing.sm + 4,
   },
-  fileIcon: {
-    fontSize: 28,
+  fileIconWrap: {
+    width: 40,
+    height: 40,
+    borderRadius: BorderRadius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   fileName: {
     flex: 1,
@@ -791,20 +910,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  removeBtnText: {
-    color: Colors.danger,
-    fontSize: 14,
-    fontWeight: '700',
-  },
   recordButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.bg.card,
-    borderRadius: BorderRadius.md,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    padding: Spacing.md,
+    backgroundColor: Colors.bg.elevated,
+    borderRadius: BorderRadius.full,
+    padding: Spacing.md - 2,
     marginTop: Spacing.md,
     gap: Spacing.sm,
   },
@@ -823,12 +935,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: Colors.accent.secondaryMuted,
-    borderRadius: BorderRadius.sm,
+    borderRadius: BorderRadius.md,
     padding: Spacing.sm + 4,
     gap: Spacing.sm,
-  },
-  infoIcon: {
-    fontSize: 16,
   },
   infoText: {
     flex: 1,
@@ -836,38 +945,29 @@ const styles = StyleSheet.create({
     color: Colors.accent.secondary,
     lineHeight: 16,
   },
-  ctaContainer: {
-    padding: Spacing.lg,
-    paddingBottom: Spacing.xl,
-    backgroundColor: Colors.bg.primary,
-    borderTopWidth: 1,
-    borderTopColor: Colors.border,
+  mobileVerdict: {
+    marginTop: Spacing.lg,
   },
-  ctaContainerRow: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
+  ctaContainer: {
+    paddingHorizontal: Spacing.md + 4,
+    paddingTop: Spacing.sm + 2,
+    paddingBottom: Spacing.sm + 2,
+    backgroundColor: Colors.bg.primary,
   },
   ctaButton: {
     flexDirection: 'row',
     backgroundColor: Colors.accent.primary,
-    borderRadius: BorderRadius.md,
+    borderRadius: BorderRadius.full,
     paddingVertical: Spacing.md,
     alignItems: 'center',
     justifyContent: 'center',
     gap: Spacing.sm,
   },
   ctaButtonDisabled: {
-    backgroundColor: Colors.bg.elevated,
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  ctaIcon: {
-    fontSize: 20,
+    backgroundColor: Colors.bg.card,
   },
   ctaText: {
-    fontSize: FontSize.lg,
+    fontSize: FontSize.md,
     fontWeight: '700',
     color: Colors.text.inverse,
   },
@@ -881,22 +981,21 @@ const vStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.sm,
-    paddingHorizontal: Spacing.lg,
-    paddingTop: Spacing.lg,
-    paddingBottom: Spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
-    backgroundColor: Colors.bg.card,
+    marginBottom: Spacing.md,
   },
-  paneHeaderIcon: { fontSize: 18 },
+  paneHeaderIcon: {
+    width: 28,
+    height: 28,
+    borderRadius: BorderRadius.full,
+    backgroundColor: Colors.accent.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   paneHeaderTitle: {
     fontSize: FontSize.md,
     fontWeight: '700',
     color: Colors.text.primary,
   },
-  paneBody: { flex: 1 },
-  paneScroll: { flex: 1 },
-  paneContent: { padding: Spacing.lg, paddingBottom: Spacing.xxl },
   paneSectionTitle: {
     fontSize: FontSize.md,
     fontWeight: '700',
@@ -905,34 +1004,42 @@ const vStyles = StyleSheet.create({
     marginBottom: Spacing.sm,
   },
   emptyWrap: {
-    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: Spacing.xl,
+    padding: Spacing.lg,
+    backgroundColor: Colors.bg.card,
+    borderRadius: BorderRadius.lg,
   },
-  emptyIcon: { fontSize: 48, marginBottom: Spacing.md },
+  emptyIcon: {
+    width: 52,
+    height: 52,
+    borderRadius: BorderRadius.full,
+    backgroundColor: Colors.accent.secondaryMuted,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: Spacing.sm + 4,
+  },
   emptyTitle: {
-    fontSize: FontSize.lg,
+    fontSize: FontSize.md,
     fontWeight: '700',
     color: Colors.text.primary,
-    marginBottom: Spacing.sm,
+    marginBottom: Spacing.xs,
   },
   emptyText: {
     fontSize: FontSize.sm,
     color: Colors.text.secondary,
     textAlign: 'center',
-    lineHeight: 20,
+    lineHeight: 19,
   },
   verdictCard: {
     borderRadius: BorderRadius.lg,
-    padding: Spacing.lg,
-    borderWidth: 1,
+    padding: Spacing.md + 4,
   },
   verdictTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
-    marginBottom: Spacing.sm,
+    marginBottom: Spacing.sm + 4,
   },
   scoreWrap: { alignItems: 'flex-end' },
   scoreValue: { fontSize: FontSize.hero, fontWeight: '800' },
@@ -940,9 +1047,9 @@ const vStyles = StyleSheet.create({
   scoreTrack: {
     height: 8,
     borderRadius: BorderRadius.full,
-    backgroundColor: Colors.bg.elevated,
+    backgroundColor: 'rgba(255, 255, 255, 0.7)',
     overflow: 'hidden',
-    marginBottom: Spacing.sm,
+    marginBottom: Spacing.sm + 2,
   },
   scoreFill: { height: '100%', borderRadius: BorderRadius.full },
   summaryText: {
@@ -954,21 +1061,17 @@ const vStyles = StyleSheet.create({
   metaRow: {
     flexDirection: 'row',
     gap: Spacing.sm,
-    marginTop: Spacing.md,
+    marginTop: Spacing.sm + 2,
   },
   metaCard: {
     flex: 1,
     backgroundColor: Colors.bg.card,
     borderRadius: BorderRadius.md,
     padding: Spacing.md,
-    borderWidth: 1,
-    borderColor: Colors.border,
   },
   metaLabel: {
     fontSize: FontSize.xs,
     color: Colors.text.muted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
     marginBottom: Spacing.xs,
   },
   metaValue: {
@@ -981,8 +1084,6 @@ const vStyles = StyleSheet.create({
     backgroundColor: Colors.bg.card,
     borderRadius: BorderRadius.md,
     padding: Spacing.md,
-    borderWidth: 1,
-    borderColor: Colors.border,
   },
   triggerHeader: {
     flexDirection: 'row',
@@ -990,7 +1091,7 @@ const vStyles = StyleSheet.create({
     gap: Spacing.sm,
     marginBottom: Spacing.xs,
   },
-  triggerDot: { width: 10, height: 10, borderRadius: BorderRadius.full },
+  triggerDot: { width: 8, height: 8, borderRadius: BorderRadius.full },
   triggerName: {
     fontSize: FontSize.md,
     fontWeight: '700',
@@ -1005,8 +1106,6 @@ const vStyles = StyleSheet.create({
     backgroundColor: Colors.bg.card,
     borderRadius: BorderRadius.md,
     padding: Spacing.md,
-    borderWidth: 1,
-    borderColor: Colors.border,
   },
   contentText: {
     fontSize: FontSize.sm,
@@ -1014,7 +1113,7 @@ const vStyles = StyleSheet.create({
     lineHeight: 22,
   },
   highlighted: {
-    backgroundColor: 'rgba(239, 68, 68, 0.25)',
+    backgroundColor: Colors.dangerMuted,
     color: Colors.danger,
     fontWeight: '700',
   },
@@ -1027,8 +1126,6 @@ const vStyles = StyleSheet.create({
     backgroundColor: Colors.bg.card,
     borderRadius: BorderRadius.md,
     padding: Spacing.md,
-    borderWidth: 1,
-    borderColor: Colors.border,
     gap: Spacing.md,
   },
   recItem: { flexDirection: 'row', gap: Spacing.sm + 4 },
@@ -1036,7 +1133,7 @@ const vStyles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: BorderRadius.full,
-    backgroundColor: Colors.accent.primaryMuted,
+    backgroundColor: Colors.accent.primary,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 1,
@@ -1044,7 +1141,7 @@ const vStyles = StyleSheet.create({
   recBulletText: {
     fontSize: FontSize.xs,
     fontWeight: '700',
-    color: Colors.accent.primary,
+    color: Colors.text.inverse,
   },
   recText: {
     flex: 1,

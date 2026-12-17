@@ -6,12 +6,13 @@ import { Colors } from '../src/theme/colors';
 export default function RootLayout() {
   return (
     <>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
       <Stack
         screenOptions={{
           headerStyle: { backgroundColor: Colors.bg.primary },
           headerTintColor: Colors.text.primary,
-          headerTitleStyle: { fontWeight: '600' },
+          headerTitleStyle: { fontWeight: '700' },
+          headerShadowVisible: false,
           contentStyle: { backgroundColor: Colors.bg.primary },
           animation: 'slide_from_right',
         }}
