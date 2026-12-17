@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import {
   View,
   Text,
@@ -7,27 +7,40 @@ import {
   TouchableOpacity,
   SafeAreaView,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, Spacing, FontSize, BorderRadius, Shadow } from '../../src/theme/colors';
 import { HistoryItem } from '../../src/components/HistoryItem';
-import { dashboardStats, recentActivity } from '../../src/mocks/dashboardStats';
+import { loadHistory, type HistoryEntry } from '../../src/services/historyStore';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
 /**
  * Each option opens the Scanner with the matching input tab selected.
- * `tab` uses the Scanner's existing keys: text | screenshot | audio | url.
+ * `tab` uses the Scanner's existing keys: text | screenshot | audio.
  */
 const checkOptions: { tab: string; title: string; sub: string; icon: IconName }[] = [
   { tab: 'text', title: 'Message', sub: 'SMS, email or chat text', icon: 'chatbubble-ellipses-outline' },
-  { tab: 'url', title: 'Link', sub: 'A website address', icon: 'link-outline' },
   { tab: 'screenshot', title: 'Screenshot', sub: 'An image of a message', icon: 'image-outline' },
   { tab: 'audio', title: 'Call recording', sub: 'Record a call or voice note', icon: 'call-outline' },
 ];
 
 export default function HomeScreen() {
   const router = useRouter();
+  const [recent, setRecent] = useState<HistoryEntry[]>([]);
+
+  // Latest saved checks on this phone (refreshed whenever Home is shown)
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      loadHistory().then((list) => {
+        if (active) setRecent(list.slice(0, 3));
+      });
+      return () => {
+        active = false;
+      };
+    }, []),
+  );
 
   const openScanner = (tab?: string) => {
     if (tab) {
@@ -65,30 +78,12 @@ export default function HomeScreen() {
         <View style={styles.mainCard}>
           <Text style={styles.mainTitle}>Check something suspicious</Text>
           <Text style={styles.mainSub}>
-            Paste a message or link, or upload a screenshot or call recording. ShieldAI will tell
-            you if it looks like a scam.
+            Paste a message, or upload a screenshot or call recording. ShieldAI will tell you if
+            it looks like a scam.
           </Text>
           <TouchableOpacity style={styles.mainBtn} activeOpacity={0.85} onPress={() => openScanner()}>
             <Text style={styles.mainBtnText}>Start a check</Text>
           </TouchableOpacity>
-        </View>
-
-        {/* Summary (same stats as before) */}
-        <View style={styles.statsRow}>
-          <View style={styles.stat}>
-            <Text style={styles.statValue}>{dashboardStats.totalAnalyses}</Text>
-            <Text style={styles.statLabel}>Checks</Text>
-          </View>
-          <View style={styles.statDivider} />
-          <View style={styles.stat}>
-            <Text style={[styles.statValue, { color: Colors.danger }]}>{dashboardStats.highRisk}</Text>
-            <Text style={styles.statLabel}>High risk</Text>
-          </View>
-          <View style={styles.statDivider} />
-          <View style={styles.stat}>
-            <Text style={[styles.statValue, { color: Colors.success }]}>{dashboardStats.safePercentage}%</Text>
-            <Text style={styles.statLabel}>Safe</Text>
-          </View>
         </View>
 
         {/* What to check */}
@@ -119,11 +114,14 @@ export default function HomeScreen() {
           </TouchableOpacity>
         </View>
         <View style={styles.listCard}>
-          {recentActivity.map((item, i) => (
+          {recent.length === 0 && (
+            <Text style={styles.emptyText}>No checks yet. Your recent checks will show here.</Text>
+          )}
+          {recent.map((item, i) => (
             <View key={item.id}>
               {i > 0 && <View style={styles.divider} />}
               <HistoryItem
-                date={item.date}
+                date={item.timestamp}
                 inputType={item.inputType}
                 threatLevel={item.threatLevel}
                 summary={item.summary}
@@ -311,6 +309,11 @@ const styles = StyleSheet.create({
     height: 1,
     backgroundColor: Colors.border,
     marginHorizontal: Spacing.sm + 4,
+  },
+  emptyText: {
+    fontSize: FontSize.sm,
+    color: Colors.text.muted,
+    padding: Spacing.md,
   },
   tipCard: {
     backgroundColor: Colors.bg.card,

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import {
   View,
   Text,
@@ -6,55 +6,59 @@ import {
   FlatList,
   TouchableOpacity,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, Spacing, FontSize, BorderRadius, Shadow } from '../../src/theme/colors';
 import { HistoryItem } from '../../src/components/HistoryItem';
-import { historyData } from '../../src/mocks/historyData';
-import { ThreatLevel } from '../../src/mocks/analysisResult';
+import { loadHistory, type HistoryEntry } from '../../src/services/historyStore';
 
 type FilterKey = 'all' | 'high' | 'medium' | 'low';
 
-const filters: { key: FilterKey; label: string; color?: string }[] = [
+const filters: { key: FilterKey; label: string }[] = [
   { key: 'all', label: 'All' },
-  { key: 'high', label: 'High', color: Colors.danger },
-  { key: 'medium', label: 'Medium', color: Colors.warning },
-  { key: 'low', label: 'Safe', color: Colors.success },
+  { key: 'high', label: 'High risk' },
+  { key: 'medium', label: 'Medium' },
+  { key: 'low', label: 'Safe' },
 ];
 
 export default function HistoryScreen() {
   const router = useRouter();
   const [activeFilter, setActiveFilter] = useState<FilterKey>('all');
+  const [historyData, setHistoryData] = useState<HistoryEntry[]>([]);
+
+  // Reload the saved checks each time this tab is opened
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      loadHistory().then((list) => {
+        if (active) setHistoryData([...list]);
+      });
+      return () => {
+        active = false;
+      };
+    }, []),
+  );
 
   const filteredData = useMemo(() => {
     if (activeFilter === 'all') return historyData;
     return historyData.filter((item) => item.threatLevel === activeFilter);
-  }, [activeFilter]);
-
-  const stats = useMemo(() => {
-    const high = historyData.filter((i) => i.threatLevel === 'high').length;
-    const medium = historyData.filter((i) => i.threatLevel === 'medium').length;
-    const low = historyData.filter((i) => i.threatLevel === 'low').length;
-    return { total: historyData.length, high, medium, low };
-  }, []);
+  }, [activeFilter, historyData]);
 
   const renderEmptyState = () => (
     <View style={styles.emptyState}>
-      <View style={styles.emptyIcon}>
-        <Ionicons name="search-outline" size={24} color={Colors.accent.secondary} />
-      </View>
-      <Text style={styles.emptyTitle}>No analyses found</Text>
+      <Ionicons name="time-outline" size={28} color={Colors.text.muted} style={{ marginBottom: Spacing.sm }} />
+      <Text style={styles.emptyTitle}>{activeFilter === 'all' ? 'No checks yet' : 'Nothing here'}</Text>
       <Text style={styles.emptySubtitle}>
         {activeFilter === 'all'
-          ? 'Start by analyzing suspicious content from the Analyze tab.'
-          : `No ${activeFilter} risk analyses in your history.`}
+          ? 'Checks you run will be saved here on this phone.'
+          : 'None of your checks match this filter.'}
       </Text>
       {activeFilter !== 'all' && (
         <TouchableOpacity
           style={styles.clearFilterBtn}
           onPress={() => setActiveFilter('all')}
         >
-          <Text style={styles.clearFilterText}>Show All</Text>
+          <Text style={styles.clearFilterText}>Show all</Text>
         </TouchableOpacity>
       )}
     </View>
@@ -68,26 +72,6 @@ export default function HistoryScreen() {
         <Text style={styles.subtitle}>Your previous checks</Text>
       </View>
 
-      {/* Stats Summary */}
-      <View style={styles.statsBar}>
-        <View style={styles.statItem}>
-          <Text style={styles.statValue}>{stats.total}</Text>
-          <Text style={styles.statLabel}>Total</Text>
-        </View>
-        <View style={styles.statItem}>
-          <Text style={[styles.statValue, { color: Colors.danger }]}>{stats.high}</Text>
-          <Text style={styles.statLabel}>High</Text>
-        </View>
-        <View style={styles.statItem}>
-          <Text style={[styles.statValue, { color: Colors.warning }]}>{stats.medium}</Text>
-          <Text style={styles.statLabel}>Medium</Text>
-        </View>
-        <View style={styles.statItem}>
-          <Text style={[styles.statValue, { color: Colors.success }]}>{stats.low}</Text>
-          <Text style={styles.statLabel}>Safe</Text>
-        </View>
-      </View>
-
       {/* Filter Row */}
       <View style={styles.filterRow}>
         {filters.map((filter) => {
@@ -99,9 +83,6 @@ export default function HistoryScreen() {
               onPress={() => setActiveFilter(filter.key)}
               activeOpacity={0.7}
             >
-              {filter.color ? (
-                <View style={[styles.filterDot, { backgroundColor: on ? Colors.text.inverse : filter.color }]} />
-              ) : null}
               <Text style={[styles.filterLabel, on && styles.filterLabelActive]}>
                 {filter.label}
               </Text>
@@ -112,7 +93,7 @@ export default function HistoryScreen() {
 
       {/* Results Count */}
       <Text style={styles.resultCount}>
-        {filteredData.length} {filteredData.length === 1 ? 'result' : 'results'}
+        {filteredData.length} {filteredData.length === 1 ? 'check' : 'checks'}
       </Text>
 
       {/* History List */}
