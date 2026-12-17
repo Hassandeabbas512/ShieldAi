@@ -29,7 +29,7 @@ export default function RootLayout() {
         <Stack.Screen
           name="result"
           options={{
-            title: 'Analysis Report',
+            title: 'Result',
             animation: 'slide_from_bottom',
           }}
         />

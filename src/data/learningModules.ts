@@ -129,13 +129,13 @@ export const LEARNING_MODULES: LearningModule[] = [
       },
       {
         id: 'd', text: 'Share only last 4 digits of OTP', textUrdu: 'Sirf aakhri 4 digits batao', isSafe: false, icon: '🔢',
-        consequence: 'Even 4 digits can be enough for scammers to brute-force the full OTP. And now they know you are willing to share — they will call again with more pressure.',
-        consequenceUrdu: '4 digits se bhi scam log pura OTP guess kar sakte hain. Aur ab unhe pata hai aap share kar sakte ho — phir se call karenge.',
+        consequence: 'Even 4 digits can be enough for scammers to brute-force the full OTP. And now they know you are willing to share, they will call again with more pressure.',
+        consequenceUrdu: '4 digits se bhi scam log pura OTP guess kar sakte hain. Aur ab unhe pata hai aap share kar sakte ho, phir se call karenge.',
         severity: 'dangerous',
       },
     ],
     takeaways: [
-      { text: 'NEVER share OTP with ANYONE — not even bank staff', textUrdu: 'OTP kabhi kisi ke saath share nahi karna — bank staff ke saath bhi nahi', icon: '🚫' },
+      { text: 'NEVER share OTP with ANYONE, not even bank staff', textUrdu: 'OTP kabhi kisi ke saath share nahi karna, bank staff ke saath bhi nahi', icon: '🚫' },
       { text: 'Easypaisa helpline is 39222, JazzCash is 4444', textUrdu: 'Easypaisa helpline 39222, JazzCash 4444', icon: '📞' },
       { text: 'Real deposits do NOT need OTP verification from you', textUrdu: 'Asli deposits ke liye aapse OTP verify nahi hota', icon: '✅' },
     ],
@@ -211,7 +211,7 @@ export const LEARNING_MODULES: LearningModule[] = [
       },
       {
         id: 'b', text: 'Ask for official company website and office address', textUrdu: 'Official company website aur office address poocho', isSafe: true, icon: '🏢',
-        consequence: 'You asked for verification. Real recruiters provide company name, website, and physical address. This one cannot — because it is fake. You dodged the scam!',
+        consequence: 'You asked for verification. Real recruiters provide company name, website, and physical address. This one cannot, because it is fake. You dodged the scam!',
         consequenceUrdu: 'Aap ne verify karne ke liye poocha. Asli recruiter company ka naam, website aur address deta hai. Yeh fake tha isliye nahi de sakta. Aap scam se bach gaye!',
         severity: 'safe',
       },
@@ -223,8 +223,8 @@ export const LEARNING_MODULES: LearningModule[] = [
       },
       {
         id: 'd', text: 'Check if the company is registered on UAE government portal', textUrdu: 'UAE government portal par company check karo', isSafe: true, icon: '🔍',
-        consequence: 'Smart! The UAE Ministry of Human Resources has a free verification portal. Real companies are listed there. This company is not — confirming it is a scam.',
-        consequenceUrdu: 'Hoshiar! UAE Ministry of Human Resources ka free verification portal hai. Asli companies wahan list hoti hain. Yeh company nahi hai — scam confirmed.',
+        consequence: 'Smart! The UAE Ministry of Human Resources has a free verification portal. Real companies are listed there. This company is not, confirming it is a scam.',
+        consequenceUrdu: 'Hoshiar! UAE Ministry of Human Resources ka free verification portal hai. Asli companies wahan list hoti hain. Yeh company nahi hai, scam confirmed.',
         severity: 'safe',
       },
     ],
@@ -354,7 +354,7 @@ export const LEARNING_MODULES: LearningModule[] = [
         severity: 'dangerous',
       },
       {
-        id: 'b', text: 'Hang up — no one calls about viruses', textUrdu: 'Phone rakh do — koi virus ke liye call nahi karta', isSafe: true, icon: '📵',
+        id: 'b', text: 'Hang up, no one calls about viruses', textUrdu: 'Phone rakh do, koi virus ke liye call nahi karta', isSafe: true, icon: '📵',
         consequence: 'Correct! Internet providers and Microsoft never call about viruses. They have no way to know if your device has one. You avoided total phone compromise.',
         consequenceUrdu: 'Sahi! Internet provider aur Microsoft kabhi virus ke liye call nahi karte. Unhe pata hi nahi hota ke device mein virus hai. Aapne phone compromise hone se bacha liya.',
         severity: 'safe',
@@ -393,8 +393,8 @@ export const LEARNING_MODULES: LearningModule[] = [
     choices: [
       {
         id: 'a', text: 'Send my PIN to reactivate account', textUrdu: 'PIN bhej do account reactivate karne ke liye', isSafe: false, icon: '🔑',
-        consequence: 'You just gave your PIN to a scammer. Within 60 seconds, they log into your Easypaisa and transfer your full balance to their account. The block was fake — your account was fine.',
-        consequenceUrdu: 'Aapne PIN scammer ko de diya. 60 second mein woh aapka Easypaisa khali kar dete hain. Block fake tha — aapka account theek tha.',
+        consequence: 'You just gave your PIN to a scammer. Within 60 seconds, they log into your Easypaisa and transfer your full balance to their account. The block was fake, your account was fine.',
+        consequenceUrdu: 'Aapne PIN scammer ko de diya. 60 second mein woh aapka Easypaisa khali kar dete hain. Block fake tha, aapka account theek tha.',
         severity: 'dangerous',
       },
       {
@@ -405,14 +405,14 @@ export const LEARNING_MODULES: LearningModule[] = [
       },
       {
         id: 'c', text: 'Reply asking who sent this message', textUrdu: 'Reply kar ke poocho yeh message kis ne bheja', isSafe: false, icon: '💬',
-        consequence: 'Replying confirms your number is active. The scammer now targets you with more messages and calls. Easypaisa never asks for PIN via SMS — ever.',
+        consequence: 'Replying confirms your number is active. The scammer now targets you with more messages and calls. Easypaisa never asks for PIN via SMS, ever.',
         consequenceUrdu: 'Reply karne se aapka number active confirm ho jata hai. Scammer ab aur messages aur calls karega. Easypaisa kabhi SMS mein PIN nahi maangta.',
         severity: 'risky',
       },
     ],
     takeaways: [
       { text: 'Easypaisa/JazzCash NEVER ask for your PIN via SMS', textUrdu: 'Easypaisa/JazzCash SMS mein PIN kabhi nahi maangte', icon: '🚫' },
-      { text: 'Your PIN is YOUR secret — no one else needs it ever', textUrdu: 'Aapka PIN sirf aapki raaz hai — kisi aur ko zaroorat hi nahi', icon: '🔒' },
+      { text: 'Your PIN is YOUR secret, no one else needs it ever', textUrdu: 'Aapka PIN sirf aapki raaz hai, kisi aur ko zaroorat hi nahi', icon: '🔒' },
       { text: 'When in doubt, call 39222 (Easypaisa) or 4444 (JazzCash)', textUrdu: 'Shak ho toh 39222 ya 4444 par call karo', icon: '📞' },
     ],
     realLifeImpact: 'Wallet fraud is the fastest-growing scam in Pakistan. Victims lose their entire balance in under 2 minutes. Average loss: Rs 8,000-40,000.',
@@ -493,23 +493,23 @@ export const LEARNING_MODULES: LearningModule[] = [
       },
       {
         id: 'c', text: 'Ask for a video call to verify identity', textUrdu: 'Identity verify karne ke liye video call karo', isSafe: true, icon: '📹',
-        consequence: 'You asked for a video call. They refuse — camera is broken, internet is bad, phone is old. Real people can video call. Scammers cannot because they are not the person in the photos.',
-        consequenceUrdu: 'Aap ne video call ki demand ki. Woh mana karte hain — camera kharab hai, internet theek nahi. Asli log video call kar sakte hain. Scammer nahi kar sakte kyunki woh photos wali shakhs nahi hain.',
+        consequence: 'You asked for a video call. They refuse, camera is broken, internet is bad, phone is old. Real people can video call. Scammers cannot because they are not the person in the photos.',
+        consequenceUrdu: 'Aap ne video call ki demand ki. Woh mana karte hain, camera kharab hai, internet theek nahi. Asli log video call kar sakte hain. Scammer nahi kar sakte kyunki woh photos wali shakhs nahi hain.',
         severity: 'safe',
       },
       {
         id: 'd', text: 'Send half now, half after meeting', textUrdu: 'Aadha abhi, aadha milne ke baad', isSafe: false, icon: '🤝',
-        consequence: 'You still sent Rs 17,500. The scammer accepts any amount — even partial payment is profit for them. They will continue with new emergencies to get the rest.',
-        consequenceUrdu: 'Aap ne Rs 17,500 bhej diye. Scammer koi bhi amount accept karta hai — partial payment bhi profit hai. Naye emergency banake baqi bhi lenge.',
+        consequence: 'You still sent Rs 17,500. The scammer accepts any amount, even partial payment is profit for them. They will continue with new emergencies to get the rest.',
+        consequenceUrdu: 'Aap ne Rs 17,500 bhej diye. Scammer koi bhi amount accept karta hai, partial payment bhi profit hai. Naye emergency banake baqi bhi lenge.',
         severity: 'dangerous',
       },
     ],
     takeaways: [
       { text: 'Never send money to someone you have not met in person', textUrdu: 'Jise miley nahi, usko paise nahi bhejne', icon: '🚫' },
       { text: 'Video call before any emotional or financial commitment', textUrdu: 'Paise ya feelings invest karne se pehle video call karo', icon: '📹' },
-      { text: 'One emergency after another is a red flag', textUrdu: 'Ek emergency ke baad dusri — yeh danger sign hai', icon: '🚩' },
+      { text: 'One emergency after another is a red flag', textUrdu: 'Ek emergency ke baad dusri, yeh danger sign hai', icon: '🚩' },
     ],
-    realLifeImpact: 'Romance scams cause both financial and emotional devastation. Pakistani victims lose Rs 20,000-5,00,000. The emotional damage can last years — many victims are too ashamed to report it.',
-    realLifeImpactUrdu: 'Romance scam se paise aur emotionally dono nuqsan hota hai. Pakistani victims Rs 20,000-5,00,000 khote hain. Emotional damage saalon tak rehta hai — log sharm se report nahi karte.',
+    realLifeImpact: 'Romance scams cause both financial and emotional devastation. Pakistani victims lose Rs 20,000-5,00,000. The emotional damage can last years, many victims are too ashamed to report it.',
+    realLifeImpactUrdu: 'Romance scam se paise aur emotionally dono nuqsan hota hai. Pakistani victims Rs 20,000-5,00,000 khote hain. Emotional damage saalon tak rehta hai, log sharm se report nahi karte.',
   },
 ];

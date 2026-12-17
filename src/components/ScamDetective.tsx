@@ -13,6 +13,7 @@ import React, { useState, useCallback } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity, ScrollView, LayoutAnimation, Platform, UIManager, SafeAreaView,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { Colors, Spacing, FontSize, BorderRadius, Shadow } from '../theme/colors';
 import { DETECTIVE_SCENARIOS, RED_FLAG_TYPE_META, type DetectiveScenario, type RedFlag } from '../data/detectiveScenarios';
 
@@ -116,13 +117,20 @@ export function ScamDetective({ scenario, onComplete, onBack }: Props) {
       <SafeAreaView style={styles.safe}>
         <ScrollView style={styles.container} contentContainerStyle={styles.content}>
           <TouchableOpacity onPress={onBack} style={styles.backBtn}>
-            <Text style={styles.backBtnText}>← Back</Text>
+            <Ionicons name="chevron-back" size={18} color={Colors.accent.secondary} />
+            <Text style={styles.backBtnText}>Back</Text>
           </TouchableOpacity>
 
           <View style={styles.resultHeader}>
-            <Text style={styles.resultIcon}>{scenario.isScam ? '🔍' : '✅'}</Text>
+            <View style={styles.resultIcon}>
+              <Ionicons
+                name={scenario.isScam ? 'flag-outline' : 'checkmark'}
+                size={28}
+                color={scenario.isScam ? Colors.danger : Colors.success}
+              />
+            </View>
             <Text style={styles.resultTitle}>
-              {scenario.isScam ? 'Red Flags Found!' : 'This Message is Legitimate!'}
+              {scenario.isScam ? 'Red flags found' : 'This message is legitimate'}
             </Text>
             <Text style={styles.resultTitleUrdu}>
               {scenario.isScam ? 'Red flags mil gaye!' : 'Yeh message asli hai!'}
@@ -152,7 +160,7 @@ export function ScamDetective({ scenario, onComplete, onBack }: Props) {
           {/* All red flags explained */}
           {scenario.isScam && scenario.redFlags.length > 0 && (
             <View style={styles.flagsSection}>
-              <Text style={styles.sectionTitle}>Red Flags Identified</Text>
+              <Text style={styles.sectionTitle}>Red flags</Text>
               {scenario.redFlags.map((flag, i) => {
                 const meta = RED_FLAG_TYPE_META[flag.type];
                 return (
@@ -172,10 +180,10 @@ export function ScamDetective({ scenario, onComplete, onBack }: Props) {
           {/* Safe indicators for legitimate messages */}
           {!scenario.isScam && scenario.safeIndicators && (
             <View style={styles.flagsSection}>
-              <Text style={styles.sectionTitle}>Why This is Legitimate</Text>
+              <Text style={styles.sectionTitle}>Why this is legitimate</Text>
               {scenario.safeIndicators.map((safe, i) => (
                 <View key={i} style={styles.safeCard}>
-                  <Text style={styles.safeIcon}>✅</Text>
+                  <Ionicons name="checkmark-circle-outline" size={20} color={Colors.success} />
                   <View style={styles.safeContent}>
                     <Text style={styles.safeText}>"{safe.text}"</Text>
                     <Text style={styles.safeExplanation}>{safe.explanation}</Text>
@@ -187,13 +195,13 @@ export function ScamDetective({ scenario, onComplete, onBack }: Props) {
 
           {/* Coaching tip */}
           <View style={styles.coachingCard}>
-            <Text style={styles.coachingIcon}>💡</Text>
+            <Text style={styles.coachingLabel}>Remember</Text>
             <Text style={styles.coachingTip}>{scenario.coachingTip}</Text>
             <Text style={styles.coachingTipUrdu}>{scenario.coachingTipUrdu}</Text>
           </View>
 
           <TouchableOpacity style={styles.doneBtn} onPress={onBack} activeOpacity={0.8}>
-            <Text style={styles.doneBtnText}>Done →</Text>
+            <Text style={styles.doneBtnText}>Done</Text>
           </TouchableOpacity>
         </ScrollView>
       </SafeAreaView>
@@ -205,13 +213,13 @@ export function ScamDetective({ scenario, onComplete, onBack }: Props) {
     <SafeAreaView style={styles.safe}>
       <View style={styles.container}>
         <TouchableOpacity onPress={onBack} style={styles.backBtn}>
-          <Text style={styles.backBtnText}>← Back</Text>
+          <Ionicons name="chevron-back" size={18} color={Colors.accent.secondary} />
+          <Text style={styles.backBtnText}>Back</Text>
         </TouchableOpacity>
 
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           {/* Instructions */}
           <View style={styles.instructionCard}>
-            <Text style={styles.instructionIcon}>{scenario.isScam ? '🔍' : '🤔'}</Text>
             <Text style={styles.instructionText}>
               {scenario.isScam
                 ? 'Tap on suspicious words, links, or phrases in the message below to identify red flags.'
@@ -238,7 +246,7 @@ export function ScamDetective({ scenario, onComplete, onBack }: Props) {
           <View style={styles.phoneSim}>
             <View style={styles.phoneSimHeader}>
               <Text style={styles.phoneSimType}>
-                {scenario.type === 'sms' ? 'SMS' : scenario.type === 'call' ? '📞 Incoming Call' : scenario.type === 'whatsapp' ? 'WhatsApp' : 'Email'}
+                {scenario.type === 'sms' ? 'SMS' : scenario.type === 'call' ? 'Incoming call' : scenario.type === 'whatsapp' ? 'WhatsApp' : 'Email'}
               </Text>
               <Text style={styles.phoneSimTime}>{scenario.time}</Text>
             </View>
@@ -271,7 +279,7 @@ export function ScamDetective({ scenario, onComplete, onBack }: Props) {
           {/* Legitimate message check */}
           {!scenario.isScam && scenario.safeIndicators && wrongTaps.length > 0 && (
             <View style={styles.hintCard}>
-              <Text style={styles.hintIcon}>💡</Text>
+              <Ionicons name="information-circle-outline" size={20} color={Colors.accent.secondary} />
               <Text style={styles.hintText}>
                 This message looks suspicious but it is actually legitimate. Look for: specific timestamps, transaction IDs, official helplines, and instructions to NOT share.
               </Text>
@@ -286,38 +294,38 @@ export function ScamDetective({ scenario, onComplete, onBack }: Props) {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: Colors.bg.primary },
   container: { flex: 1 },
-  backBtn: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, paddingHorizontal: 24 },
+  backBtn: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingVertical: 8, paddingHorizontal: 24 },
   backBtnText: { fontSize: 15, color: Colors.accent.secondary, fontWeight: '600' },
   content: { padding: 24, paddingBottom: 40 },
-  instructionCard: { backgroundColor: Colors.pastel.lavenderDeep, borderRadius: 20, padding: 16, marginBottom: 20 },
+  instructionCard: { backgroundColor: Colors.bg.card, borderRadius: 14, padding: 16, marginBottom: 20, ...Shadow.card },
   instructionIcon: { fontSize: 24, marginBottom: 8 },
   instructionText: { fontSize: 14, color: Colors.text.primary, lineHeight: 20 },
   instructionUrdu: { fontSize: 13, color: Colors.text.secondary, lineHeight: 18, marginTop: 6, fontStyle: 'italic' },
   progressRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 12, paddingHorizontal: 4 },
   progressLabel: { fontSize: 13, fontWeight: '700', color: Colors.text.primary },
   wrongTapsLabel: { fontSize: 12, color: Colors.warning },
-  phoneSim: { backgroundColor: Colors.bg.card, borderRadius: 20, overflow: 'hidden', marginBottom: 20, ...Shadow.card },
+  phoneSim: { backgroundColor: Colors.bg.card, borderRadius: 14, overflow: 'hidden', marginBottom: 20, ...Shadow.card },
   phoneSimHeader: { flexDirection: 'row', justifyContent: 'space-between', padding: 12, paddingHorizontal: 16, backgroundColor: Colors.bg.elevated },
   phoneSimType: { fontSize: 12, fontWeight: '600', color: Colors.text.secondary },
   phoneSimTime: { fontSize: 11, color: Colors.text.muted },
   phoneSimBody: { padding: 16 },
   phoneSimSender: { fontSize: 15, fontWeight: '700', color: Colors.text.primary, marginBottom: 10 },
   messageWrap: {},
-  messageBubble: { backgroundColor: Colors.pastel.lavender, borderRadius: 16, padding: 14 },
+  messageBubble: { backgroundColor: Colors.bg.elevated, borderRadius: 12, padding: 14 },
   messageWordsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 2 },
   wordContainer: { paddingHorizontal: 4, paddingVertical: 2, borderRadius: 6, margin: 1 },
   wordText: { fontSize: 15, lineHeight: 24 },
-  flagPopup: { borderRadius: 20, padding: 16, borderWidth: 1, marginBottom: 16, backgroundColor: Colors.bg.card },
-  flagPopupHeader: { borderRadius: 12, padding: 12, marginBottom: 12 },
+  flagPopup: { borderRadius: 14, padding: 16, borderWidth: 1, marginBottom: 16, backgroundColor: Colors.bg.card },
+  flagPopupHeader: { borderRadius: 10, padding: 12, marginBottom: 12 },
   flagPopupType: { fontSize: 12, fontWeight: '700', marginBottom: 4 },
   flagPopupText: { fontSize: 14, color: Colors.text.primary, fontStyle: 'italic' },
   flagPopupExplanation: { fontSize: 14, color: Colors.text.primary, lineHeight: 20 },
   flagPopupExplanationUrdu: { fontSize: 13, color: Colors.text.secondary, lineHeight: 18, marginTop: 8, fontStyle: 'italic' },
-  hintCard: { flexDirection: 'row', gap: 12, backgroundColor: Colors.accent.secondaryMuted, borderRadius: 20, padding: 16 },
+  hintCard: { flexDirection: 'row', gap: 12, backgroundColor: Colors.accent.secondaryMuted, borderRadius: 14, padding: 16 },
   hintIcon: { fontSize: 20 },
   hintText: { flex: 1, fontSize: 13, color: Colors.text.primary, lineHeight: 20 },
   resultHeader: { alignItems: 'center', marginTop: 32, marginBottom: 24 },
-  resultIcon: { fontSize: 48, marginBottom: 12 },
+  resultIcon: { width: 60, height: 60, borderRadius: 999, backgroundColor: Colors.bg.card, alignItems: 'center', justifyContent: 'center', marginBottom: 12, ...Shadow.card },
   resultTitle: { fontSize: 22, fontWeight: '700', color: Colors.text.primary, textAlign: 'center' },
   resultTitleUrdu: { fontSize: 15, color: Colors.text.secondary, marginTop: 4, textAlign: 'center' },
   scoreCard: { backgroundColor: Colors.bg.card, borderRadius: 12, padding: 20, ...Shadow.card, marginBottom: 24 },
@@ -327,20 +335,20 @@ const styles = StyleSheet.create({
   flagsSection: { marginBottom: 24 },
   sectionTitle: { fontSize: 16, fontWeight: '700', color: Colors.text.primary, marginBottom: 12 },
   flagCard: { backgroundColor: Colors.bg.card, borderRadius: 12, padding: 16, ...Shadow.card, marginBottom: 10 },
-  flagTypeBadge: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, marginBottom: 8 },
+  flagTypeBadge: { alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, marginBottom: 8 },
   flagTypeText: { fontSize: 11, fontWeight: '600' },
   flagText: { fontSize: 14, color: Colors.text.primary, fontStyle: 'italic', marginBottom: 6 },
   flagExplanation: { fontSize: 13, color: Colors.text.secondary, lineHeight: 20 },
   flagExplanationUrdu: { fontSize: 12, color: Colors.text.muted, lineHeight: 18, marginTop: 6, fontStyle: 'italic' },
-  safeCard: { flexDirection: 'row', gap: 12, backgroundColor: Colors.successMuted, borderRadius: 18, padding: 16, marginBottom: 10 },
+  safeCard: { flexDirection: 'row', gap: 12, backgroundColor: Colors.bg.card, borderRadius: 12, padding: 16, marginBottom: 10, ...Shadow.card },
   safeIcon: { fontSize: 20 },
   safeContent: { flex: 1 },
   safeText: { fontSize: 14, color: Colors.text.primary, fontStyle: 'italic', marginBottom: 4 },
   safeExplanation: { fontSize: 13, color: Colors.text.secondary, lineHeight: 20 },
-  coachingCard: { flexDirection: 'row', gap: 12, backgroundColor: Colors.pastel.mint, borderRadius: 20, padding: 16, marginBottom: 24 },
-  coachingIcon: { fontSize: 20 },
-  coachingTip: { flex: 1, fontSize: 14, color: Colors.text.primary, lineHeight: 20 },
-  coachingTipUrdu: { flex: 1, fontSize: 13, color: Colors.text.secondary, lineHeight: 18, marginTop: 8, fontStyle: 'italic' },
-  doneBtn: { backgroundColor: Colors.accent.primary, paddingHorizontal: 32, paddingVertical: 16, borderRadius: 999, alignItems: 'center' },
+  coachingCard: { backgroundColor: Colors.bg.card, borderRadius: 14, padding: 16, marginBottom: 24, borderLeftWidth: 3, borderLeftColor: Colors.success, ...Shadow.card },
+  coachingLabel: { fontSize: 12, fontWeight: '700', color: Colors.success, marginBottom: 6 },
+  coachingTip: { fontSize: 14, color: Colors.text.primary, lineHeight: 20 },
+  coachingTipUrdu: { fontSize: 13, color: Colors.text.secondary, lineHeight: 18, marginTop: 8, fontStyle: 'italic' },
+  doneBtn: { backgroundColor: Colors.accent.primary, paddingHorizontal: 32, paddingVertical: 15, borderRadius: 12, alignItems: 'center' },
   doneBtnText: { fontSize: 16, fontWeight: '700', color: Colors.text.inverse },
 });

@@ -150,9 +150,9 @@ export const DETECTIVE_SCENARIOS: DetectiveScenario[] = [
     message: 'JazzCash: Rs 2,500 received from 0300-1234567 on 21-Aug-2026 at 14:35. Balance: Rs 4,750. Transaction ID: EP123456789. For help call 4444.',
     redFlags: [],
     safeIndicators: [
-      { text: 'Rs 2,500 received from 0300-1234567', explanation: 'Includes sender number and amount — standard format.' },
+      { text: 'Rs 2,500 received from 0300-1234567', explanation: 'Includes sender number and amount, standard format.' },
       { text: 'on 21-Aug-2026 at 14:35', explanation: 'Specific date and timestamp. Scam messages often lack precise timestamps.' },
-      { text: 'Balance: Rs 4,750', explanation: 'Shows your current balance — only possible from your real wallet provider.' },
+      { text: 'Balance: Rs 4,750', explanation: 'Shows your current balance, only possible from your real wallet provider.' },
       { text: 'For help call 4444', explanation: 'Official short helpline number, not a personal mobile number.' },
     ],
     coachingTip: 'Real alerts include: sender details, exact timestamp, transaction ID, current balance, and official helpline.',

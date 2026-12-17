@@ -1,5 +1,5 @@
 /**
- * ShieldAI theme — light, warm, pastel.
+ * ShieldAI theme: light and neutral.
  *
  * Every key from the previous dark theme is kept (same names), so all
  * existing screens keep compiling; only the values changed. New keys
@@ -8,43 +8,46 @@
 
 export const Colors = {
   bg: {
-    primary: '#EFEAE4', // warm beige page background
-    card: '#FFFFFF', // white rounded cards
-    elevated: '#F5F1EC', // soft fills: tracks, inactive chips
-    input: '#F7F4F0', // text inputs inside cards
+    primary: '#F4F4F2', // light grey page background
+    card: '#FFFFFF',
+    elevated: '#F0F0ED', // soft fills: tracks, inactive chips, icon wells
+    input: '#F7F7F5',
   },
   accent: {
-    primary: '#151515', // black: main buttons, active pills
-    secondary: '#5B5FD6', // indigo: links, info
-    primaryMuted: '#ECE7E1',
-    secondaryMuted: '#E4E5FC',
+    primary: '#161616', // main buttons, active items
+    secondary: '#2F55C4', // links, info
+    primaryMuted: '#ECECE8',
+    secondaryMuted: '#E8EDFA',
   },
-  danger: '#D93F44',
-  dangerMuted: '#FCE4E3',
-  warning: '#B7791F',
-  warningMuted: '#FBF0CF',
-  success: '#2E9467',
-  successMuted: '#DDF2E7',
+  danger: '#C8373C',
+  dangerMuted: '#FBE9E8',
+  warning: '#A86A12',
+  warningMuted: '#FBF1DD',
+  success: '#23845A',
+  successMuted: '#E4F3EB',
   text: {
     primary: '#161616',
-    secondary: '#5E5953',
-    muted: '#9C958E',
+    secondary: '#55524D',
+    muted: '#8E8A84',
     inverse: '#FFFFFF',
   },
-  border: '#ECE6DF',
+  border: '#E4E3DF',
   tabBar: {
     bg: '#FFFFFF',
-    active: '#151515',
-    inactive: '#9C958E',
+    active: '#161616',
+    inactive: '#8E8A84',
   },
-  /** Pastel tile colours, as in the reference design. */
+  /**
+   * Soft tints. Kept under the old names so every screen keeps compiling,
+   * but toned down to near-neutral for a plain, professional look.
+   */
   pastel: {
-    lavender: '#D8DBFB',
-    lavenderDeep: '#B9BEF8',
-    peach: '#EFE3D4',
-    yellow: '#F1DF8C',
-    mint: '#CBE9DF',
-    rose: '#F6DCDC',
+    lavender: '#EEF0F6',
+    lavenderDeep: '#E6E9F3',
+    peach: '#F3F1EC',
+    yellow: '#F5F1E4',
+    mint: '#ECF3EF',
+    rose: '#F7EDEC',
   },
 };
 
@@ -68,20 +71,17 @@ export const FontSize = {
 };
 
 export const BorderRadius = {
-  sm: 10,
-  md: 16,
-  lg: 22,
-  xl: 28,
+  sm: 8,
+  md: 12,
+  lg: 14,
+  xl: 18,
   full: 999,
 };
 
-/** Soft card shadow (iOS/web) + elevation (Android). */
+/** Card outline: a thin border instead of drop shadows. */
 export const Shadow = {
   card: {
-    shadowColor: '#5A4A3A',
-    shadowOpacity: 0.06,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 1,
+    borderWidth: 1,
+    borderColor: '#E4E3DF',
   },
 };

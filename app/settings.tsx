@@ -36,11 +36,11 @@ export default function SettingsScreen() {
       {/* Profile Header */}
       <View style={styles.profileCard}>
         <View style={styles.avatar}>
-          <Ionicons name="shield-checkmark" size={26} color={Colors.text.inverse} />
+          <Ionicons name="shield-checkmark" size={22} color={Colors.text.inverse} />
         </View>
         <View>
-          <Text style={styles.profileName}>Security Analyst</Text>
-          <Text style={styles.profileRole}>ShieldAI v1.0.0</Text>
+          <Text style={styles.profileName}>ShieldAI</Text>
+          <Text style={styles.profileRole}>Version 1.0.0</Text>
         </View>
       </View>
 
@@ -49,7 +49,7 @@ export default function SettingsScreen() {
       <View style={styles.sectionCard}>
         <View style={styles.settingRow}>
           <View style={styles.settingInfo}>
-            <View style={[styles.settingIcon, { backgroundColor: Colors.pastel.lavender }]}>
+            <View style={styles.settingIcon}>
               <Ionicons name="notifications-outline" size={18} color={Colors.text.primary} />
             </View>
             <View style={styles.settingText}>
@@ -73,7 +73,7 @@ export default function SettingsScreen() {
       <View style={styles.sectionCard}>
         <View style={styles.settingRow}>
           <View style={styles.settingInfo}>
-            <View style={[styles.settingIcon, { backgroundColor: Colors.pastel.mint }]}>
+            <View style={styles.settingIcon}>
               <Ionicons name="save-outline" size={18} color={Colors.text.primary} />
             </View>
             <View style={styles.settingText}>
@@ -100,7 +100,7 @@ export default function SettingsScreen() {
           activeOpacity={0.7}
         >
           <View style={styles.settingInfo}>
-            <View style={[styles.settingIcon, { backgroundColor: Colors.pastel.peach }]}>
+            <View style={styles.settingIcon}>
               <Ionicons name="globe-outline" size={18} color={Colors.text.primary} />
             </View>
             <View style={styles.settingText}>
@@ -159,18 +159,19 @@ export default function SettingsScreen() {
       </View>
 
       {/* ---- Privacy & Data Section ---- */}
-      <Text style={styles.sectionLabel}>PRIVACY & DATA</Text>
+      <Text style={styles.sectionLabel}>PRIVACY</Text>
       <View style={styles.sectionCard}>
         <View style={styles.privacyItem}>
           <View style={styles.privacyHeader}>
-            <View style={[styles.privacyIcon, { backgroundColor: Colors.pastel.lavender }]}>
+            <View style={styles.privacyIcon}>
               <Ionicons name="lock-closed-outline" size={16} color={Colors.text.primary} />
             </View>
-            <Text style={styles.privacyTitle}>On-Device Processing</Text>
+            <Text style={styles.privacyTitle}>How checks work</Text>
           </View>
           <Text style={styles.privacyText}>
-            All NLP inference, OCR, and audio processing is designed to run securely on-device. 
-            Your content is never uploaded to external servers for analysis.
+            When you run a check, the content is sent over HTTPS to the ShieldAI server. Our
+            trained model decides whether it is a scam. For scams, a language model on Amazon
+            Bedrock writes the explanation.
           </Text>
         </View>
 
@@ -178,14 +179,14 @@ export default function SettingsScreen() {
 
         <View style={styles.privacyItem}>
           <View style={styles.privacyHeader}>
-            <View style={[styles.privacyIcon, { backgroundColor: Colors.pastel.rose }]}>
-              <Ionicons name="trash-outline" size={16} color={Colors.text.primary} />
+            <View style={styles.privacyIcon}>
+              <Ionicons name="phone-portrait-outline" size={16} color={Colors.text.primary} />
             </View>
-            <Text style={styles.privacyTitle}>Data Retention</Text>
+            <Text style={styles.privacyTitle}>Your data</Text>
           </View>
           <Text style={styles.privacyText}>
-            Analysis history is stored locally on your device only. You can clear all data at any 
-            time. No personal data is collected or shared with third parties.
+            The server does not save the content you check. Your history is kept on this device
+            only. No account is needed and no personal details are collected.
           </Text>
         </View>
 
@@ -193,14 +194,14 @@ export default function SettingsScreen() {
 
         <View style={styles.privacyItem}>
           <View style={styles.privacyHeader}>
-            <View style={[styles.privacyIcon, { backgroundColor: Colors.pastel.mint }]}>
-              <Ionicons name="shield-checkmark-outline" size={16} color={Colors.text.primary} />
+            <View style={styles.privacyIcon}>
+              <Ionicons name="information-circle-outline" size={16} color={Colors.text.primary} />
             </View>
-            <Text style={styles.privacyTitle}>Secure Architecture</Text>
+            <Text style={styles.privacyTitle}>Limits</Text>
           </View>
           <Text style={styles.privacyText}>
-            ShieldAI uses end-to-end encryption for any cloud-based threat intelligence updates. 
-            Model weights and detection patterns are verified with cryptographic signatures.
+            ShieldAI can make mistakes. If you are unsure, contact the organisation directly using
+            its official number or website.
           </Text>
         </View>
       </View>
@@ -227,7 +228,7 @@ export default function SettingsScreen() {
       {/* Footer */}
       <View style={styles.footer}>
         <Text style={styles.footerText}>
-          ShieldAI — AI-Powered Social Engineering Detection
+          ShieldAI: social engineering detection
         </Text>
         <Text style={styles.footerCopyright}>© 2026 Final Year Project</Text>
       </View>
@@ -248,16 +249,17 @@ const styles = StyleSheet.create({
   profileCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.pastel.lavenderDeep,
-    borderRadius: BorderRadius.xl,
-    padding: Spacing.md + 4,
+    backgroundColor: Colors.bg.card,
+    ...Shadow.card,
+    borderRadius: BorderRadius.lg,
+    padding: Spacing.md,
     marginBottom: Spacing.lg,
     gap: Spacing.md,
   },
   avatar: {
-    width: 56,
-    height: 56,
-    borderRadius: BorderRadius.full,
+    width: 48,
+    height: 48,
+    borderRadius: 12,
     backgroundColor: Colors.accent.primary,
     alignItems: 'center',
     justifyContent: 'center',
@@ -304,9 +306,10 @@ const styles = StyleSheet.create({
     marginRight: Spacing.sm,
   },
   settingIcon: {
-    width: 38,
-    height: 38,
-    borderRadius: BorderRadius.full,
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: Colors.bg.elevated,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -387,9 +390,10 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.sm,
   },
   privacyIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: BorderRadius.full,
+    width: 30,
+    height: 30,
+    borderRadius: 8,
+    backgroundColor: Colors.bg.elevated,
     alignItems: 'center',
     justifyContent: 'center',
   },
