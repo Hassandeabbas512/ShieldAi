@@ -19,6 +19,8 @@ import { Colors, Spacing, FontSize, BorderRadius, Shadow } from '../../src/theme
 import { LEARNING_MODULES, type LearningModule, type ScamChoice } from '../../src/data/learningModules';
 import { DETECTIVE_SCENARIOS, type DetectiveScenario } from '../../src/data/detectiveScenarios';
 import { ScamDetective } from '../../src/components/ScamDetective';
+import { Ionicons } from '@expo/vector-icons';
+import { topicIcon, choiceLetter } from '../../src/theme/topicIcons';
 import { BADGES, LEVELS, getLevelFromPoints, getNextLevel, DAILY_CHALLENGES, getTodaysChallenge, PRE_ASSESSMENT, POST_ASSESSMENT } from '../../src/data/gamification';
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -164,10 +166,10 @@ export default function LearnScreen() {
     return (
       <SafeAreaView style={styles.safe}>
         <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-          <TouchableOpacity onPress={backToHub} style={styles.backBtn}><Text style={styles.backBtnText}>← Back</Text></TouchableOpacity>
+          <TouchableOpacity onPress={backToHub} style={styles.backBtn}><Ionicons name="chevron-back" size={18} color={Colors.accent.secondary} /><Text style={styles.backBtnText}>Back</Text></TouchableOpacity>
           <View style={styles.introWrap}>
-            <View style={[styles.introIconBig, { backgroundColor: activeModule.color + '20' }]}>
-              <Text style={styles.introIconText}>{activeModule.icon}</Text>
+            <View style={styles.introIconBig}>
+              <Ionicons name={topicIcon(activeModule.id)} size={34} color={Colors.text.primary} />
             </View>
             <Text style={styles.introTitle}>{activeModule.title}</Text>
             <Text style={styles.introTitleUrdu}>{activeModule.titleUrdu}</Text>
@@ -177,7 +179,7 @@ export default function LearnScreen() {
               <Text style={styles.introLearnUrdu}>{activeModule.whatYouLearnUrdu}</Text>
             </View>
             <TouchableOpacity style={styles.introStartBtn} activeOpacity={0.8} onPress={() => { LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut); setPhase('module-scenario'); }}>
-              <Text style={styles.introStartText}>Start Scenario →</Text>
+              <Text style={styles.introStartText}>Start</Text>
             </TouchableOpacity>
           </View>
         </ScrollView>
@@ -189,7 +191,7 @@ export default function LearnScreen() {
     return (
       <SafeAreaView style={styles.safe}>
         <View style={styles.container}>
-          <TouchableOpacity onPress={backToHub} style={[styles.backBtn, { paddingHorizontal: 24 }]}><Text style={styles.backBtnText}>← Back</Text></TouchableOpacity>
+          <TouchableOpacity onPress={backToHub} style={[styles.backBtn, { paddingHorizontal: 24 }]}><Ionicons name="chevron-back" size={18} color={Colors.accent.secondary} /><Text style={styles.backBtnText}>Back</Text></TouchableOpacity>
           <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
             <Text style={styles.scenarioLabel}>A message has arrived...</Text>
             <View style={styles.phoneSim}>
@@ -205,14 +207,14 @@ export default function LearnScreen() {
             <Text style={styles.choicePrompt}>What do you do?</Text>
             <Text style={styles.choicePromptUrdu}>Aap kya karte hain?</Text>
             <View style={styles.choicesContainer}>
-              {activeModule.choices.map((c) => (
+              {activeModule.choices.map((c, ci) => (
                 <TouchableOpacity key={c.id} style={styles.choiceButton} activeOpacity={0.7} onPress={() => handleChoice(c)}>
-                  <Text style={styles.choiceIcon}>{c.icon}</Text>
+                  <View style={styles.choiceLetter}><Text style={styles.choiceLetterText}>{choiceLetter(ci)}</Text></View>
                   <View style={styles.choiceTextWrap}>
                     <Text style={styles.choiceText}>{c.text}</Text>
                     <Text style={styles.choiceTextUrdu}>{c.textUrdu}</Text>
                   </View>
-                  <Text style={styles.choiceArrow}>→</Text>
+                  <Ionicons name="chevron-forward" size={18} color={Colors.text.muted} />
                 </TouchableOpacity>
               ))}
             </View>
@@ -231,12 +233,12 @@ export default function LearnScreen() {
         <View style={styles.container}>
           <ScrollView contentContainerStyle={[styles.content, { alignItems: 'center', paddingTop: 40 }]} showsVerticalScrollIndicator={false}>
             <View style={[styles.feedbackIconBig, { backgroundColor: bg + '20' }]}>
-              <Text style={styles.feedbackIconText}>{isSafe ? '✅' : isDangerous ? '⛔' : '⚠️'}</Text>
+              <Ionicons name={isSafe ? 'checkmark' : isDangerous ? 'close' : 'alert'} size={38} color={bg} />
             </View>
-            <Text style={[styles.feedbackLabel, { color: bg }]}>{isSafe ? 'SAFE CHOICE!' : isDangerous ? 'DANGER!' : 'RISKY!'}</Text>
+            <Text style={[styles.feedbackLabel, { color: bg }]}>{isSafe ? 'Safe choice' : isDangerous ? 'Dangerous choice' : 'Risky choice'}</Text>
             <Text style={styles.feedbackLabelUrdu}>{isSafe ? 'Sahi faisla!' : isDangerous ? 'Khatarnak!' : 'Ehtiyat!'}</Text>
             <View style={styles.feedbackChoiceCard}>
-              <Text style={styles.feedbackChoiceIcon}>{selectedChoice.icon}</Text>
+              <Text style={styles.feedbackChoiceLabel}>You chose</Text>
               <Text style={styles.feedbackChoiceText}>{selectedChoice.text}</Text>
             </View>
             <View style={[styles.consequenceCard, { borderColor: bg + '40', backgroundColor: bg + '08' }]}>
@@ -246,7 +248,7 @@ export default function LearnScreen() {
               <Text style={styles.consequenceUrdu}>{selectedChoice.consequenceUrdu}</Text>
             </View>
             <TouchableOpacity style={[styles.feedbackContinueBtn, { backgroundColor: bg }]} activeOpacity={0.8} onPress={() => { LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut); setPhase('module-takeaways'); }}>
-              <Text style={styles.feedbackContinueText}>Continue →</Text>
+              <Text style={styles.feedbackContinueText}>Continue</Text>
             </TouchableOpacity>
           </ScrollView>
         </View>
@@ -260,14 +262,13 @@ export default function LearnScreen() {
         <View style={styles.container}>
           <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
             <View style={styles.takeawayHeader}>
-              <Text style={styles.takeawayIcon}>{activeModule.icon}</Text>
               <Text style={styles.takeawayTitle}>Key Takeaways</Text>
               <Text style={styles.takeawayTitleUrdu}>Yaad rakhein</Text>
             </View>
             <View style={styles.takeawayList}>
               {activeModule.takeaways.map((t, i) => (
                 <View key={i} style={styles.takeawayItem}>
-                  <View style={styles.takeawayItemIcon}><Text style={styles.takeawayItemIconText}>{t.icon}</Text></View>
+                  <View style={styles.takeawayItemIcon}><Text style={styles.takeawayItemIconText}>{i + 1}</Text></View>
                   <View style={styles.takeawayItemText}>
                     <Text style={styles.takeawayItemTextEn}>{t.text}</Text>
                     <Text style={styles.takeawayItemTextUrdu}>{t.textUrdu}</Text>
@@ -276,16 +277,16 @@ export default function LearnScreen() {
               ))}
             </View>
             <View style={styles.impactCard}>
-              <View style={styles.impactHeader}><Text style={styles.impactIcon}>📊</Text><Text style={styles.impactTitle}>Real-Life Impact</Text></View>
+              <View style={styles.impactHeader}><Text style={styles.impactTitle}>Real-life impact</Text></View>
               <Text style={styles.impactText}>{activeModule.realLifeImpact}</Text>
               <View style={styles.impactDivider} />
               <Text style={styles.impactUrdu}>{activeModule.realLifeImpactUrdu}</Text>
             </View>
             <View style={styles.completionCard}>
-              <Text style={styles.completionBadge}>🏆</Text>
-              <Text style={styles.completionText}>Module Complete!</Text>
+              <Ionicons name="checkmark-circle" size={36} color={Colors.success} style={{ marginBottom: 6 }} />
+              <Text style={styles.completionText}>Module complete</Text>
             </View>
-            <TouchableOpacity style={styles.doneBtn} activeOpacity={0.8} onPress={completeModule}><Text style={styles.doneBtnText}>Back to Modules →</Text></TouchableOpacity>
+            <TouchableOpacity style={styles.doneBtn} activeOpacity={0.8} onPress={completeModule}><Text style={styles.doneBtnText}>Back to modules</Text></TouchableOpacity>
           </ScrollView>
         </View>
       </SafeAreaView>
@@ -311,20 +312,22 @@ export default function LearnScreen() {
         <SafeAreaView style={styles.safe}>
           <ScrollView style={styles.container} contentContainerStyle={styles.content}>
             <View style={styles.assessmentResultWrap}>
-              <Text style={styles.assessmentResultIcon}>{assessmentMode === 'pre' ? '📝' : '🎓'}</Text>
-              <Text style={styles.assessmentResultTitle}>{assessmentMode === 'pre' ? 'Pre-Test Complete' : 'Post-Test Complete'}</Text>
+              <View style={styles.assessmentResultIcon}>
+                <Ionicons name={assessmentMode === 'pre' ? 'clipboard-outline' : 'school-outline'} size={30} color={Colors.text.primary} />
+              </View>
+              <Text style={styles.assessmentResultTitle}>{assessmentMode === 'pre' ? 'Pre-test complete' : 'Post-test complete'}</Text>
               <Text style={styles.assessmentScore}>{score}%</Text>
               <Text style={styles.assessmentCorrect}>{correct} out of {questions.length} correct</Text>
               {assessmentMode === 'post' && preScore !== null && (
                 <View style={[styles.improvementCard, { backgroundColor: score > preScore ? Colors.successMuted : Colors.warningMuted, borderColor: 'transparent' }]}>
                   <Text style={styles.improvementLabel}>Improvement</Text>
                   <Text style={[styles.improvementValue, { color: score > preScore ? Colors.success : Colors.warning }]}>
-                    {score > preScore ? `+${score - preScore}% better!` : `No improvement. Pre: ${preScore}% → Post: ${score}%`}
+                    {score > preScore ? `+${score - preScore}% better` : `No improvement. Pre: ${preScore}%, post: ${score}%`}
                   </Text>
                 </View>
               )}
               <TouchableOpacity style={styles.doneBtn} onPress={submitAssessment} activeOpacity={0.8}>
-                <Text style={styles.doneBtnText}>Back to Hub →</Text>
+                <Text style={styles.doneBtnText}>Done</Text>
               </TouchableOpacity>
             </View>
           </ScrollView>
@@ -336,7 +339,7 @@ export default function LearnScreen() {
     return (
       <SafeAreaView style={styles.safe}>
         <View style={styles.container}>
-          <TouchableOpacity onPress={backToHub} style={[styles.backBtn, { paddingHorizontal: 24 }]}><Text style={styles.backBtnText}>← Back</Text></TouchableOpacity>
+          <TouchableOpacity onPress={backToHub} style={[styles.backBtn, { paddingHorizontal: 24 }]}><Ionicons name="chevron-back" size={18} color={Colors.accent.secondary} /><Text style={styles.backBtnText}>Back</Text></TouchableOpacity>
           <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
             <View style={styles.assessProgress}>
               <Text style={styles.assessProgressText}>Question {currentIdx + 1} of {questions.length}</Text>
@@ -375,7 +378,7 @@ export default function LearnScreen() {
               activeOpacity={0.8}
               onPress={() => { LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut); setAssessmentAnswers([...assessmentAnswers]); }}
             >
-              <Text style={styles.assessNextText}>{currentIdx === questions.length - 1 ? 'Submit' : 'Next →'}</Text>
+              <Text style={styles.assessNextText}>{currentIdx === questions.length - 1 ? 'Submit' : 'Next'}</Text>
             </TouchableOpacity>
           </ScrollView>
         </View>
@@ -393,7 +396,9 @@ export default function LearnScreen() {
         {/* Header with level + points */}
         <View style={styles.hubHeader}>
           <View style={styles.hubHeaderLeft}>
-            <Text style={styles.hubLevelIcon}>{level.icon}</Text>
+            <View style={styles.hubLevelIcon}>
+              <Ionicons name="ribbon-outline" size={22} color={Colors.text.inverse} />
+            </View>
             <View>
               <Text style={styles.hubLevelName}>{level.name}</Text>
               <Text style={styles.hubLevelUrdu}>{level.nameUrdu}</Text>
@@ -406,7 +411,7 @@ export default function LearnScreen() {
             </View>
             {streak > 1 && (
               <View style={styles.streakBadge}>
-                <Text style={styles.streakIcon}>🔥</Text>
+                <Ionicons name="flame-outline" size={14} color={Colors.warning} />
                 <Text style={styles.streakText}>{streak}</Text>
               </View>
             )}
@@ -416,7 +421,7 @@ export default function LearnScreen() {
         {/* Level progress bar */}
         {nextLevel && (
           <View style={styles.levelProgressWrap}>
-            <Text style={styles.levelProgressLabel}>Next: {nextLevel.name} {nextLevel.icon}</Text>
+            <Text style={styles.levelProgressLabel}>Next level: {nextLevel.name}</Text>
             <View style={styles.levelProgressBar}>
               <View style={[styles.levelProgressFill, { width: `${Math.min(100, (totalPoints / nextLevel.pointsRequired) * 100)}%` }]} />
             </View>
@@ -428,33 +433,33 @@ export default function LearnScreen() {
         {preScore === null && (
           <TouchableOpacity style={styles.assessBanner} activeOpacity={0.8} onPress={() => startAssessment('pre')}>
             <View style={styles.assessBannerLeft}>
-              <Text style={styles.assessBannerIcon}>📝</Text>
+              <Ionicons name="clipboard-outline" size={24} color={Colors.text.primary} />
               <View>
-                <Text style={styles.assessBannerTitle}>Pre-Training Test</Text>
+                <Text style={styles.assessBannerTitle}>Pre-training test</Text>
                 <Text style={styles.assessBannerSub}>Test your current knowledge (8 questions)</Text>
               </View>
             </View>
-            <Text style={styles.assessBannerArrow}>→</Text>
+            <Ionicons name="chevron-forward" size={20} color={Colors.text.primary} />
           </TouchableOpacity>
         )}
         {preScore !== null && postScore === null && (
           <TouchableOpacity style={[styles.assessBanner, { backgroundColor: Colors.pastel.mint }]} activeOpacity={0.8} onPress={() => startAssessment('post')}>
             <View style={styles.assessBannerLeft}>
-              <Text style={styles.assessBannerIcon}>🎓</Text>
+              <Ionicons name="school-outline" size={24} color={Colors.text.primary} />
               <View>
-                <Text style={styles.assessBannerTitle}>Post-Training Test</Text>
-                <Text style={styles.assessBannerSub}>See how much you have improved! Pre: {preScore}%</Text>
+                <Text style={styles.assessBannerTitle}>Post-training test</Text>
+                <Text style={styles.assessBannerSub}>See how much you have improved. Pre-test: {preScore}%</Text>
               </View>
             </View>
-            <Text style={styles.assessBannerArrow}>→</Text>
+            <Ionicons name="chevron-forward" size={20} color={Colors.text.primary} />
           </TouchableOpacity>
         )}
         {preScore !== null && postScore !== null && (
           <View style={styles.assessmentCompleteCard}>
-            <Text style={styles.assessmentCompleteIcon}>🎓</Text>
+            <Ionicons name="school-outline" size={24} color={Colors.success} />
             <View>
-              <Text style={styles.assessmentCompleteTitle}>Assessments Complete</Text>
-              <Text style={styles.assessmentCompleteSub}>Pre: {preScore}% → Post: {postScore}% {postScore > preScore ? `(+${postScore - preScore}%)` : ''}</Text>
+              <Text style={styles.assessmentCompleteTitle}>Tests complete</Text>
+              <Text style={styles.assessmentCompleteSub}>Pre: {preScore}%, post: {postScore}% {postScore > preScore ? `(+${postScore - preScore}%)` : ''}</Text>
             </View>
           </View>
         )}
@@ -462,18 +467,17 @@ export default function LearnScreen() {
         {/* Tab Selector */}
         <View style={styles.tabBar}>
           {([
-            { key: 'modules', label: 'Modules', icon: '📚' },
-            { key: 'detective', label: 'Detective', icon: '🔍' },
-            { key: 'daily', label: 'Daily', icon: '📅' },
-            { key: 'dashboard', label: 'Progress', icon: '📊' },
-          ] as { key: Tab; label: string; icon: string }[]).map(t => (
+            { key: 'modules', label: 'Modules' },
+            { key: 'detective', label: 'Detective' },
+            { key: 'daily', label: 'Daily' },
+            { key: 'dashboard', label: 'Progress' },
+          ] as { key: Tab; label: string }[]).map(t => (
             <TouchableOpacity
               key={t.key}
               style={[styles.tab, tab === t.key && styles.tabActive]}
               onPress={() => { LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut); setTab(t.key); }}
               activeOpacity={0.7}
             >
-              <Text style={[styles.tabIcon, tab === t.key && styles.tabIconActive]}>{t.icon}</Text>
               <Text style={[styles.tabLabel, tab === t.key && styles.tabLabelActive]}>{t.label}</Text>
             </TouchableOpacity>
           ))}
@@ -489,9 +493,9 @@ export default function LearnScreen() {
                 const done = completedModules.has(m.id);
                 return (
                   <TouchableOpacity key={m.id} style={[styles.moduleCard, done && { borderColor: Colors.success, borderWidth: 1.5 }]} activeOpacity={0.8} onPress={() => startModule(m)}>
-                    {done && <View style={styles.completedBadge}><Text style={styles.completedBadgeText}>✓</Text></View>}
-                    <View style={[styles.moduleIconWrap, { backgroundColor: m.color + '20' }]}>
-                      <Text style={styles.moduleIcon}>{m.icon}</Text>
+                    {done && <View style={styles.completedBadge}><Ionicons name="checkmark" size={13} color="#fff" /></View>}
+                    <View style={styles.moduleIconWrap}>
+                      <Ionicons name={topicIcon(m.id)} size={22} color={Colors.text.primary} />
                     </View>
                     <Text style={styles.moduleTitle} numberOfLines={1}>{m.title}</Text>
                     <Text style={styles.moduleTitleUrdu} numberOfLines={1}>{m.titleUrdu}</Text>
@@ -519,9 +523,9 @@ export default function LearnScreen() {
                 const done = completedDetectives.has(s.id);
                 return (
                   <TouchableOpacity key={s.id} style={[styles.moduleCard, done && { borderColor: Colors.success, borderWidth: 1.5 }]} activeOpacity={0.8} onPress={() => startDetective(s)}>
-                    {done && <View style={styles.completedBadge}><Text style={styles.completedBadgeText}>✓</Text></View>}
-                    <View style={[styles.moduleIconWrap, { backgroundColor: (s.isScam ? Colors.danger : Colors.success) + '20' }]}>
-                      <Text style={styles.moduleIcon}>{s.icon}</Text>
+                    {done && <View style={styles.completedBadge}><Ionicons name="checkmark" size={13} color="#fff" /></View>}
+                    <View style={styles.moduleIconWrap}>
+                      <Ionicons name={topicIcon(s.id)} size={22} color={Colors.text.primary} />
                     </View>
                     <Text style={styles.moduleTitle} numberOfLines={1}>{s.title}</Text>
                     <Text style={styles.moduleTitleUrdu} numberOfLines={1}>{s.titleUrdu}</Text>
@@ -545,7 +549,9 @@ export default function LearnScreen() {
             <Text style={styles.tabSubheader}>New challenge every day</Text>
             <View style={styles.dailyCard}>
               <View style={styles.dailyHeader}>
-                <Text style={styles.dailyIcon}>{daily.type === 'detective' ? '🔍' : '📱'}</Text>
+                <View style={styles.dailyIcon}>
+                  <Ionicons name={daily.type === 'detective' ? 'search-outline' : 'chatbubbles-outline'} size={22} color={Colors.text.primary} />
+                </View>
                 <View>
                   <Text style={styles.dailyTitle}>{daily.title}</Text>
                   <Text style={styles.dailyTitleUrdu}>{daily.titleUrdu}</Text>
@@ -568,7 +574,7 @@ export default function LearnScreen() {
                   if (mod) startModule(mod);
                 }
               }}>
-                <Text style={styles.dailyStartText}>Start Challenge →</Text>
+                <Text style={styles.dailyStartText}>Start challenge</Text>
               </TouchableOpacity>
             </View>
 
@@ -576,7 +582,7 @@ export default function LearnScreen() {
             <Text style={styles.weekHeader}>This Week</Text>
             {DAILY_CHALLENGES.map((dc) => (
               <View key={dc.id} style={styles.weekItem}>
-                <Text style={styles.weekIcon}>{dc.type === 'detective' ? '🔍' : '📱'}</Text>
+                <Ionicons name={dc.type === 'detective' ? 'search-outline' : 'chatbubbles-outline'} size={18} color={Colors.text.secondary} />
                 <View style={styles.weekContent}>
                   <Text style={styles.weekTitle}>{dc.title}</Text>
                   <Text style={styles.weekPts}>+{dc.points} pts</Text>
@@ -658,10 +664,10 @@ export default function LearnScreen() {
                 const earned = badgesEarned.has(b.id);
                 return (
                   <View key={b.id} style={[styles.badgeCard, !earned && { opacity: 0.3 }]}>
-                    <Text style={styles.badgeIcon}>{b.icon}</Text>
+                    <Ionicons name="ribbon-outline" size={22} color={Colors.text.primary} style={{ marginBottom: 6 }} />
                     <Text style={styles.badgeName} numberOfLines={1}>{b.name}</Text>
                     <Text style={styles.badgePts}>+{b.points}</Text>
-                    {earned && <Text style={styles.badgeEarned}>✓</Text>}
+                    {earned && <Ionicons name="checkmark-circle" size={14} color={Colors.success} style={styles.badgeEarned} />}
                   </View>
                 );
               })}
@@ -688,19 +694,19 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: Colors.bg.primary },
   container: { flex: 1 },
   content: { padding: 24, paddingBottom: 40 },
-  backBtn: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, marginBottom: 8 },
+  backBtn: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingVertical: 8, marginBottom: 8 },
   backBtnText: { fontSize: 15, color: Colors.accent.secondary, fontWeight: '600' },
   // Hub header
   hubHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
   hubHeaderLeft: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   hubHeaderRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  hubLevelIcon: { fontSize: 32 },
+  hubLevelIcon: { width: 40, height: 40, borderRadius: 10, backgroundColor: Colors.accent.primary, alignItems: 'center', justifyContent: 'center' },
   hubLevelName: { fontSize: 18, fontWeight: '700', color: Colors.text.primary },
   hubLevelUrdu: { fontSize: 13, color: Colors.text.secondary },
-  pointsBadge: { backgroundColor: Colors.pastel.lavender, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14 },
+  pointsBadge: { backgroundColor: Colors.bg.card, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10, ...Shadow.card },
   pointsValue: { fontSize: 16, fontWeight: '800', color: Colors.text.primary, textAlign: 'center' },
   pointsLabel: { fontSize: 9, color: Colors.text.secondary, textAlign: 'center', fontWeight: '700' },
-  streakBadge: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: Colors.warningMuted, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14 },
+  streakBadge: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: Colors.warningMuted, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10 },
   streakIcon: { fontSize: 14 },
   streakText: { fontSize: 13, fontWeight: '700', color: Colors.warning },
   // Level progress
@@ -710,74 +716,75 @@ const styles = StyleSheet.create({
   levelProgressFill: { height: '100%', backgroundColor: Colors.accent.primary, borderRadius: 999 },
   levelProgressPts: { fontSize: 10, color: Colors.text.muted },
   // Assessment banner
-  assessBanner: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: Colors.pastel.lavenderDeep, borderRadius: 20, padding: 16, marginBottom: 16 },
+  assessBanner: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: Colors.bg.card, borderRadius: 14, padding: 16, marginBottom: 16, ...Shadow.card },
   assessBannerLeft: { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 },
   assessBannerIcon: { fontSize: 28 },
   assessBannerTitle: { fontSize: 15, fontWeight: '700', color: Colors.text.primary },
   assessBannerSub: { fontSize: 12, color: Colors.text.secondary, marginTop: 2 },
   assessBannerArrow: { fontSize: 22, color: Colors.text.primary },
-  assessmentCompleteCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: Colors.successMuted, borderRadius: 20, padding: 16, marginBottom: 16 },
+  assessmentCompleteCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: Colors.successMuted, borderRadius: 14, padding: 16, marginBottom: 16 },
   assessmentCompleteIcon: { fontSize: 28 },
   assessmentCompleteTitle: { fontSize: 15, fontWeight: '700', color: Colors.success },
   assessmentCompleteSub: { fontSize: 12, color: Colors.text.secondary, marginTop: 2 },
   // Tabs
-  tabBar: { flexDirection: 'row', gap: 4, marginBottom: 20, backgroundColor: Colors.bg.card, borderRadius: 999, padding: 5 },
-  tab: { flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 999 },
-  tabActive: { backgroundColor: Colors.accent.primary },
+  tabBar: { flexDirection: 'row', gap: 4, marginBottom: 20, backgroundColor: Colors.bg.elevated, borderRadius: 10, padding: 4 },
+  tab: { flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: 8 },
+  tabActive: { backgroundColor: Colors.bg.card, ...Shadow.card },
   tabIcon: { fontSize: 16, opacity: 0.5 },
   tabIconActive: { opacity: 1 },
-  tabLabel: { fontSize: 10, color: Colors.text.muted, marginTop: 2, fontWeight: '600' },
-  tabLabelActive: { color: Colors.text.inverse, fontWeight: '700' },
+  tabLabel: { fontSize: 13, color: Colors.text.secondary, fontWeight: '500' },
+  tabLabelActive: { color: Colors.text.primary, fontWeight: '700' },
   // Tab content
   tabHeader: { fontSize: 18, fontWeight: '700', color: Colors.text.primary, marginBottom: 4 },
   tabSubheader: { fontSize: 13, color: Colors.text.secondary, marginBottom: 2 },
   tabSubheaderUrdu: { fontSize: 12, color: Colors.text.muted, marginBottom: 16, fontStyle: 'italic' },
   // Grid
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 8 },
-  moduleCard: { width: (SCREEN_W - 48 - 12) / 2, backgroundColor: Colors.bg.card, borderRadius: 20, padding: 16, position: 'relative', ...Shadow.card },
+  moduleCard: { width: (SCREEN_W - 48 - 12) / 2, backgroundColor: Colors.bg.card, borderRadius: 14, padding: 14, position: 'relative', ...Shadow.card },
   completedBadge: { position: 'absolute', top: 8, right: 8, width: 22, height: 22, borderRadius: 999, backgroundColor: Colors.success, alignItems: 'center', justifyContent: 'center', zIndex: 1 },
   completedBadgeText: { color: '#fff', fontSize: 13, fontWeight: '700' },
-  moduleIconWrap: { width: 48, height: 48, borderRadius: 999, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
+  moduleIconWrap: { width: 42, height: 42, borderRadius: 10, backgroundColor: Colors.bg.elevated, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
   moduleIcon: { fontSize: 26 },
   moduleTitle: { fontSize: 13, fontWeight: '700', color: Colors.text.primary, marginBottom: 2 },
   moduleTitleUrdu: { fontSize: 11, color: Colors.text.muted, marginBottom: 10 },
   moduleMeta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  diffBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 },
+  diffBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
   diffText: { fontSize: 10, fontWeight: '600' },
   moduleDuration: { fontSize: 10, color: Colors.text.muted },
   // Scenario
   scenarioLabel: { fontSize: 15, fontWeight: '600', color: Colors.text.secondary, marginBottom: 16 },
-  phoneSim: { backgroundColor: Colors.bg.card, borderRadius: 20, overflow: 'hidden', marginBottom: 28, ...Shadow.card },
+  phoneSim: { backgroundColor: Colors.bg.card, borderRadius: 14, overflow: 'hidden', marginBottom: 28, ...Shadow.card },
   phoneSimHeader: { flexDirection: 'row', justifyContent: 'space-between', padding: 12, paddingHorizontal: 16, backgroundColor: Colors.bg.elevated },
   phoneSimType: { fontSize: 12, fontWeight: '600', color: Colors.text.secondary },
   phoneSimTime: { fontSize: 11, color: Colors.text.muted },
   phoneSimBody: { padding: 16 },
   phoneSimSender: { fontSize: 15, fontWeight: '700', color: Colors.text.primary, marginBottom: 8 },
-  messageBubble: { backgroundColor: Colors.pastel.lavender, borderRadius: 16, padding: 16 },
+  messageBubble: { backgroundColor: Colors.bg.elevated, borderRadius: 12, padding: 16 },
   messageText: { fontSize: 15, color: Colors.text.primary, lineHeight: 22 },
   choicePrompt: { fontSize: 18, fontWeight: '700', color: Colors.text.primary, marginBottom: 2 },
   choicePromptUrdu: { fontSize: 15, color: Colors.text.secondary, marginBottom: 16 },
   choicesContainer: { gap: 10 },
-  choiceButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: Colors.bg.card, borderRadius: 18, padding: 16, gap: 16, ...Shadow.card },
-  choiceIcon: { fontSize: 24 },
+  choiceButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: Colors.bg.card, borderRadius: 12, padding: 14, gap: 14, ...Shadow.card },
+  choiceLetter: { width: 30, height: 30, borderRadius: 8, backgroundColor: Colors.bg.elevated, alignItems: 'center', justifyContent: 'center' },
+  choiceLetterText: { fontSize: 14, fontWeight: '700', color: Colors.text.primary },
   choiceTextWrap: { flex: 1 },
   choiceText: { fontSize: 15, color: Colors.text.primary, fontWeight: '500', lineHeight: 20 },
   choiceTextUrdu: { fontSize: 13, color: Colors.text.muted, marginTop: 2 },
   choiceArrow: { fontSize: 20, color: Colors.text.muted },
   // Feedback
-  feedbackIconBig: { width: 76, height: 76, borderRadius: 999, alignItems: 'center', justifyContent: 'center', marginBottom: 24 },
+  feedbackIconBig: { width: 72, height: 72, borderRadius: 999, backgroundColor: Colors.bg.card, alignItems: 'center', justifyContent: 'center', marginBottom: 20, ...Shadow.card },
   feedbackIconText: { fontSize: 36 },
-  feedbackLabel: { fontSize: 28, fontWeight: '800', textAlign: 'center' },
+  feedbackLabel: { fontSize: 24, fontWeight: '700', textAlign: 'center' },
   feedbackLabelUrdu: { fontSize: 18, color: Colors.text.secondary, marginTop: 4, marginBottom: 24 },
-  feedbackChoiceCard: { backgroundColor: Colors.bg.card, borderRadius: 18, padding: 16, width: '100%', marginBottom: 24, alignItems: 'center', ...Shadow.card },
-  feedbackChoiceIcon: { fontSize: 28, marginBottom: 4 },
+  feedbackChoiceCard: { backgroundColor: Colors.bg.card, borderRadius: 12, padding: 16, width: '100%', marginBottom: 24, alignItems: 'center', ...Shadow.card },
+  feedbackChoiceLabel: { fontSize: 11, color: Colors.text.muted, marginBottom: 4, fontWeight: '600' },
   feedbackChoiceText: { fontSize: 15, color: Colors.text.primary, textAlign: 'center', fontWeight: '500' },
-  consequenceCard: { borderRadius: 20, padding: 24, width: '100%', borderWidth: 1, marginBottom: 32 },
+  consequenceCard: { borderRadius: 14, padding: 20, width: '100%', borderWidth: 1, marginBottom: 28 },
   consequenceHeader: { fontSize: 15, fontWeight: '700', color: Colors.text.primary, marginBottom: 8 },
   consequenceText: { fontSize: 15, color: Colors.text.primary, lineHeight: 22 },
   consequenceDivider: { height: 1, backgroundColor: Colors.border, marginVertical: 16 },
   consequenceUrdu: { fontSize: 13, color: Colors.text.secondary, lineHeight: 20, fontStyle: 'italic' },
-  feedbackContinueBtn: { paddingHorizontal: 32, paddingVertical: 17, borderRadius: 999, width: '100%', alignItems: 'center' },
+  feedbackContinueBtn: { paddingHorizontal: 32, paddingVertical: 15, borderRadius: 12, width: '100%', alignItems: 'center' },
   feedbackContinueText: { fontSize: 18, fontWeight: '700', color: '#fff' },
   // Takeaways
   takeawayHeader: { alignItems: 'center', marginTop: 24, marginBottom: 32 },
@@ -785,35 +792,35 @@ const styles = StyleSheet.create({
   takeawayTitle: { fontSize: 22, fontWeight: '700', color: Colors.text.primary },
   takeawayTitleUrdu: { fontSize: 15, color: Colors.text.secondary, marginTop: 2 },
   takeawayList: { gap: 12, marginBottom: 32 },
-  takeawayItem: { flexDirection: 'row', alignItems: 'center', gap: 16, backgroundColor: Colors.bg.card, borderRadius: 12, padding: 16, ...Shadow.card },
-  takeawayItemIcon: { width: 40, height: 40, borderRadius: 999, backgroundColor: Colors.pastel.mint, alignItems: 'center', justifyContent: 'center' },
-  takeawayItemIconText: { fontSize: 20 },
+  takeawayItem: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: Colors.bg.card, borderRadius: 12, padding: 14, ...Shadow.card },
+  takeawayItemIcon: { width: 30, height: 30, borderRadius: 999, backgroundColor: Colors.accent.primary, alignItems: 'center', justifyContent: 'center' },
+  takeawayItemIconText: { fontSize: 13, fontWeight: '700', color: Colors.text.inverse },
   takeawayItemText: { flex: 1 },
   takeawayItemTextEn: { fontSize: 15, color: Colors.text.primary, fontWeight: '500', lineHeight: 20 },
   takeawayItemTextUrdu: { fontSize: 13, color: Colors.text.secondary, marginTop: 2, lineHeight: 18 },
-  impactCard: { backgroundColor: Colors.dangerMuted, borderRadius: 20, padding: 24, marginBottom: 32 },
+  impactCard: { backgroundColor: Colors.dangerMuted, borderRadius: 14, padding: 20, marginBottom: 28 },
   impactHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
   impactIcon: { fontSize: 20 },
   impactTitle: { fontSize: 15, fontWeight: '700', color: Colors.danger },
   impactText: { fontSize: 13, color: Colors.text.primary, lineHeight: 20 },
   impactDivider: { height: 1, backgroundColor: 'rgba(217, 63, 68, 0.2)', marginVertical: 8 },
   impactUrdu: { fontSize: 13, color: Colors.text.secondary, lineHeight: 20, fontStyle: 'italic' },
-  completionCard: { alignItems: 'center', backgroundColor: Colors.successMuted, borderRadius: 20, padding: 32, marginBottom: 24 },
+  completionCard: { alignItems: 'center', backgroundColor: Colors.successMuted, borderRadius: 14, padding: 24, marginBottom: 20 },
   completionBadge: { fontSize: 48, marginBottom: 8 },
   completionText: { fontSize: 18, fontWeight: '700', color: Colors.success },
-  doneBtn: { backgroundColor: Colors.accent.primary, paddingHorizontal: 32, paddingVertical: 17, borderRadius: 999, alignItems: 'center', marginTop: 8 },
+  doneBtn: { backgroundColor: Colors.accent.primary, paddingHorizontal: 32, paddingVertical: 15, borderRadius: 12, alignItems: 'center', marginTop: 8 },
   doneBtnText: { fontSize: 18, fontWeight: '700', color: Colors.text.inverse },
   // Daily
-  dailyCard: { backgroundColor: Colors.pastel.peach, borderRadius: 22, padding: 24, marginBottom: 24 },
+  dailyCard: { backgroundColor: Colors.bg.card, borderRadius: 14, padding: 20, marginBottom: 24, ...Shadow.card },
   dailyHeader: { flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 16 },
-  dailyIcon: { fontSize: 32 },
+  dailyIcon: { width: 44, height: 44, borderRadius: 10, backgroundColor: Colors.bg.elevated, alignItems: 'center', justifyContent: 'center' },
   dailyTitle: { fontSize: 18, fontWeight: '700', color: Colors.text.primary },
   dailyTitleUrdu: { fontSize: 14, color: Colors.text.secondary, marginTop: 2 },
   dailyDesc: { fontSize: 14, color: Colors.text.primary, lineHeight: 20, marginBottom: 4 },
   dailyDescUrdu: { fontSize: 13, color: Colors.text.secondary, lineHeight: 18, fontStyle: 'italic', marginBottom: 16 },
   dailyMeta: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 },
   dailyPoints: { fontSize: 14, fontWeight: '800', color: Colors.text.primary },
-  dailyStartBtn: { backgroundColor: Colors.accent.primary, paddingVertical: 16, borderRadius: 999, alignItems: 'center' },
+  dailyStartBtn: { backgroundColor: Colors.accent.primary, paddingVertical: 14, borderRadius: 12, alignItems: 'center' },
   dailyStartText: { fontSize: 16, fontWeight: '700', color: Colors.text.inverse },
   weekHeader: { fontSize: 15, fontWeight: '700', color: Colors.text.primary, marginBottom: 12 },
   weekItem: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: Colors.border },
@@ -839,11 +846,11 @@ const styles = StyleSheet.create({
   assessScoreLabel: { fontSize: 11, color: Colors.text.muted, marginBottom: 4 },
   assessScoreValue: { fontSize: 24, fontWeight: '700', color: Colors.text.primary },
   badgesGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 24 },
-  badgeCard: { width: (SCREEN_W - 48 - 16) / 3, backgroundColor: Colors.bg.card, borderRadius: 12, padding: 12, ...Shadow.card, alignItems: 'center', position: 'relative' },
+  badgeCard: { width: (SCREEN_W - 48 - 16) / 3, backgroundColor: Colors.bg.card, borderRadius: 12, padding: 12, alignItems: 'center', position: 'relative', ...Shadow.card },
   badgeIcon: { fontSize: 24, marginBottom: 6 },
   badgeName: { fontSize: 10, color: Colors.text.primary, fontWeight: '600', textAlign: 'center', marginBottom: 2 },
   badgePts: { fontSize: 9, color: Colors.text.muted },
-  badgeEarned: { position: 'absolute', top: 6, right: 6, fontSize: 12, color: Colors.success },
+  badgeEarned: { position: 'absolute', top: 6, right: 6 },
   // Stats footer
   statsFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: 16, padding: 20, backgroundColor: Colors.bg.card, borderRadius: 12, ...Shadow.card },
   statItem: { alignItems: 'center', flex: 1 },
@@ -852,36 +859,36 @@ const styles = StyleSheet.create({
   statDivider: { width: 1, height: 28, backgroundColor: Colors.border },
   // Intro
   introWrap: { alignItems: 'center', paddingTop: 32 },
-  introIconBig: { width: 84, height: 84, borderRadius: 999, alignItems: 'center', justifyContent: 'center', marginBottom: 24 },
+  introIconBig: { width: 76, height: 76, borderRadius: 18, backgroundColor: Colors.bg.card, alignItems: 'center', justifyContent: 'center', marginBottom: 24, ...Shadow.card },
   introIconText: { fontSize: 40 },
-  introTitle: { fontSize: 28, fontWeight: '700', color: Colors.text.primary, textAlign: 'center' },
+  introTitle: { fontSize: 24, fontWeight: '700', color: Colors.text.primary, textAlign: 'center' },
   introTitleUrdu: { fontSize: 15, color: Colors.text.secondary, marginTop: 4, textAlign: 'center' },
   introMetaRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 16, marginBottom: 24 },
   introDuration: { fontSize: 13, color: Colors.text.muted },
-  introLearnCard: { backgroundColor: Colors.bg.card, borderRadius: 20, padding: 24, width: '100%', marginBottom: 32, ...Shadow.card },
+  introLearnCard: { backgroundColor: Colors.bg.card, borderRadius: 14, padding: 20, width: '100%', marginBottom: 28, ...Shadow.card },
   introLearnLabel: { fontSize: 11, fontWeight: '600', color: Colors.accent.secondary, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 8 },
   introLearnText: { fontSize: 15, color: Colors.text.primary, lineHeight: 22 },
   introLearnUrdu: { fontSize: 13, color: Colors.text.secondary, lineHeight: 20, marginTop: 8, fontStyle: 'italic' },
-  introStartBtn: { backgroundColor: Colors.accent.primary, paddingHorizontal: 32, paddingVertical: 18, borderRadius: 999, width: '100%', alignItems: 'center' },
+  introStartBtn: { backgroundColor: Colors.accent.primary, paddingHorizontal: 32, paddingVertical: 15, borderRadius: 12, width: '100%', alignItems: 'center' },
   introStartText: { fontSize: 18, fontWeight: '700', color: Colors.text.inverse },
   // Assessment
   assessProgress: { marginBottom: 20 },
   assessProgressText: { fontSize: 12, color: Colors.text.muted, marginBottom: 6 },
   assessProgressBar: { height: 6, backgroundColor: Colors.bg.card, borderRadius: 999, overflow: 'hidden' },
   assessProgressFill: { height: '100%', backgroundColor: Colors.accent.primary, borderRadius: 999 },
-  assessCategoryBadge: { alignSelf: 'flex-start', backgroundColor: Colors.accent.secondaryMuted, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, marginBottom: 16 },
-  assessCategoryText: { fontSize: 11, fontWeight: '600', color: Colors.accent.secondary },
+  assessCategoryBadge: { alignSelf: 'flex-start', backgroundColor: Colors.bg.elevated, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 6, marginBottom: 16 },
+  assessCategoryText: { fontSize: 11, fontWeight: '600', color: Colors.text.secondary },
   assessQuestion: { fontSize: 17, fontWeight: '600', color: Colors.text.primary, lineHeight: 24, marginBottom: 8 },
   assessQuestionUrdu: { fontSize: 14, color: Colors.text.secondary, lineHeight: 20, marginBottom: 24, fontStyle: 'italic' },
   assessOptions: { gap: 10, marginBottom: 24 },
-  assessOptionBtn: { backgroundColor: Colors.bg.card, borderRadius: 16, padding: 16, borderWidth: 2, borderColor: 'transparent' },
+  assessOptionBtn: { backgroundColor: Colors.bg.card, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: Colors.border },
   assessOptionText: { fontSize: 15, color: Colors.text.primary, lineHeight: 20 },
   assessOptionUrdu: { fontSize: 13, color: Colors.text.muted, marginTop: 4, fontStyle: 'italic' },
-  assessNextBtn: { backgroundColor: Colors.accent.primary, paddingVertical: 16, borderRadius: 999, alignItems: 'center' },
+  assessNextBtn: { backgroundColor: Colors.accent.primary, paddingVertical: 15, borderRadius: 12, alignItems: 'center' },
   assessNextText: { fontSize: 16, fontWeight: '700', color: Colors.text.inverse },
   // Assessment result
   assessmentResultWrap: { alignItems: 'center', paddingTop: 48 },
-  assessmentResultIcon: { fontSize: 48, marginBottom: 16 },
+  assessmentResultIcon: { width: 64, height: 64, borderRadius: 16, backgroundColor: Colors.bg.card, alignItems: 'center', justifyContent: 'center', marginBottom: 16, ...Shadow.card },
   assessmentResultTitle: { fontSize: 24, fontWeight: '700', color: Colors.text.primary, marginBottom: 16 },
   assessmentScore: { fontSize: 48, fontWeight: '800', color: Colors.text.primary, marginBottom: 8 },
   assessmentCorrect: { fontSize: 14, color: Colors.text.secondary, marginBottom: 24 },

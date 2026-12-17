@@ -4,8 +4,8 @@
  * Navigation chrome that wraps the existing tab navigator. It only pushes
  * to routes that already exist, so routes, params and handlers are unchanged.
  *
- * - Phones (width < 768): floating white bottom bar with a black centre
- *   "Scan" button (Home · History · Scan · Learn · Analytics).
+ * - Phones (width < 768): standard bottom tab bar
+ *   (Home · History · Scan · Learn · Analytics).
  *   Settings stays reachable from the Home header.
  * - Wide screens / web (width >= 768): light left sidebar that collapses
  *   to an icon strip via the toggle button.
@@ -23,7 +23,7 @@ import {
 import { useRouter, usePathname } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors, Spacing, FontSize, BorderRadius, Shadow } from '../theme/colors';
+import { Colors, Spacing, FontSize, BorderRadius } from '../theme/colors';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -44,7 +44,7 @@ const NAV_ITEMS: {
 
 type NavKey = (typeof NAV_ITEMS)[number]['key'];
 
-/** Order of the phone bottom bar; 'analyze' is drawn as the centre button. */
+/** Order of the phone bottom tab bar. */
 const BOTTOM_ORDER: NavKey[] = ['home', 'history', 'analyze', 'learn', 'analytics'];
 
 function useActiveNav(): NavKey {
@@ -106,53 +106,33 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     [router],
   );
 
-  // --- Phones: content + floating bottom bar ------------------------------
+  // --- Phones: content + bottom tab bar -----------------------------------
   if (!isDesktop) {
     return (
       <View style={[styles.shell, { paddingTop: insets.top }]}>
         <View style={styles.content}>{children}</View>
 
-        <View style={[styles.bottomWrap, { paddingBottom: Math.max(insets.bottom, Spacing.sm) + 4 }]}>
-          <View style={styles.bottomBar}>
-            {BOTTOM_ORDER.map((key) => {
-              const item = NAV_ITEMS.find((n) => n.key === key)!;
-              const isActive = active === key;
-
-              if (key === 'analyze') {
-                return (
-                  <TouchableOpacity
-                    key={key}
-                    style={[styles.centerBtn, isActive && styles.centerBtnActive]}
-                    onPress={() => go(item.href)}
-                    activeOpacity={0.8}
-                    accessibilityRole="button"
-                    accessibilityLabel={item.label}
-                  >
-                    <Ionicons name="scan" size={22} color={Colors.text.inverse} />
-                  </TouchableOpacity>
-                );
-              }
-
-              return (
-                <TouchableOpacity
-                  key={key}
-                  style={styles.bottomItem}
-                  onPress={() => go(item.href)}
-                  activeOpacity={0.7}
-                  accessibilityRole="button"
-                  accessibilityLabel={item.label}
-                >
-                  <View style={[styles.bottomIconWrap, isActive && styles.bottomIconWrapActive]}>
-                    <Ionicons
-                      name={isActive ? item.iconActive : item.icon}
-                      size={21}
-                      color={isActive ? Colors.text.inverse : Colors.text.secondary}
-                    />
-                  </View>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
+        <View style={[styles.bottomBar, { paddingBottom: Math.max(insets.bottom, 6) }]}>
+          {BOTTOM_ORDER.map((key) => {
+            const item = NAV_ITEMS.find((n) => n.key === key)!;
+            const isActive = active === key;
+            const color = isActive ? Colors.tabBar.active : Colors.tabBar.inactive;
+            return (
+              <TouchableOpacity
+                key={key}
+                style={styles.bottomItem}
+                onPress={() => go(item.href)}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel={item.label}
+              >
+                <Ionicons name={isActive ? item.iconActive : item.icon} size={22} color={color} />
+                <Text style={[styles.bottomLabel, { color }, isActive && styles.bottomLabelActive]}>
+                  {key === 'analyze' ? 'Scan' : item.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
         </View>
       </View>
     );
@@ -212,49 +192,26 @@ const styles = StyleSheet.create({
   content: { flex: 1, backgroundColor: Colors.bg.primary },
 
   // Phone bottom bar
-  bottomWrap: {
-    paddingHorizontal: Spacing.md,
-    paddingTop: Spacing.xs,
-    backgroundColor: Colors.bg.primary,
-  },
   bottomBar: {
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: Colors.bg.card,
-    borderRadius: BorderRadius.full,
-    paddingHorizontal: Spacing.sm + 2,
-    paddingVertical: Spacing.sm,
-    ...Shadow.card,
-    elevation: 6,
-    shadowOpacity: 0.1,
+    backgroundColor: Colors.tabBar.bg,
+    borderTopWidth: 1,
+    borderTopColor: Colors.border,
+    paddingTop: 6,
   },
   bottomItem: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 2,
+    paddingVertical: 2,
   },
-  bottomIconWrap: {
-    width: 44,
-    height: 44,
-    borderRadius: BorderRadius.full,
-    alignItems: 'center',
-    justifyContent: 'center',
+  bottomLabel: {
+    fontSize: 11,
+    fontWeight: '500',
   },
-  bottomIconWrapActive: {
-    backgroundColor: Colors.accent.primary,
-  },
-  centerBtn: {
-    width: 52,
-    height: 52,
-    borderRadius: 18,
-    backgroundColor: Colors.accent.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginHorizontal: Spacing.xs,
-  },
-  centerBtnActive: {
-    backgroundColor: Colors.accent.secondary,
+  bottomLabelActive: {
+    fontWeight: '700',
   },
 
   // Sidebar

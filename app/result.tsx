@@ -99,7 +99,7 @@ export default function ResultScreen() {
   const handleShare = async () => {
     try {
       await Share.share({
-        message: `🛡️ ShieldAI Threat Report\n\nThreat Level: ${result.threatLevel.toUpperCase()}\nAttack Type: ${result.attackType}\nConfidence: ${result.confidenceScore}%\n\n${result.explanation}\n\nRecommendations:\n${result.recommendations.map((r) => `• ${r}`).join('\n')}`,
+        message: `ShieldAI Threat Report\n\nThreat Level: ${result.threatLevel.toUpperCase()}\nAttack Type: ${result.attackType}\nConfidence: ${result.confidenceScore}%\n\n${result.explanation}\n\nRecommendations:\n${result.recommendations.map((r) => `• ${r}`).join('\n')}`,
       });
     } catch {
       Alert.alert('Error', 'Unable to share the report.');
@@ -133,7 +133,7 @@ export default function ResultScreen() {
             <Text style={[styles.confidenceScore, { color: colors.main }]}>
               {result.confidenceScore}%
             </Text>
-            <Text style={styles.confidenceLabel}>Confidence ({confidenceLabel})</Text>
+            <Text style={styles.confidenceLabel}>Model confidence ({confidenceLabel})</Text>
           </View>
         </View>
         <Text style={styles.threatSummary}>{result.summary}</Text>
@@ -142,7 +142,7 @@ export default function ResultScreen() {
       {/* Attack Type & Input Type Row */}
       <View style={styles.metaRow}>
         <View style={styles.metaCard}>
-          <Text style={styles.metaLabel}>Attack Type</Text>
+          <Text style={styles.metaLabel}>Attack type</Text>
           <View style={[styles.attackChip, { backgroundColor: colors.muted }]}>
             <Text style={[styles.attackChipText, { color: colors.main }]}>
               {result.attackType}
@@ -150,7 +150,7 @@ export default function ResultScreen() {
           </View>
         </View>
         <View style={styles.metaCard}>
-          <Text style={styles.metaLabel}>Input Analyzed</Text>
+          <Text style={styles.metaLabel}>Checked</Text>
           <Text style={styles.metaValue}>
             {inputTypeLabels[result.inputType] ?? result.inputType}
           </Text>
@@ -161,10 +161,7 @@ export default function ResultScreen() {
       {result.techniques.length > 0 && (
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <View style={styles.sectionIcon}>
-              <Ionicons name="layers-outline" size={15} color={Colors.text.inverse} />
-            </View>
-            <Text style={styles.sectionTitle}>Manipulation Techniques Detected</Text>
+            <Text style={styles.sectionTitle}>Tactics used</Text>
           </View>
           <View style={styles.techniquesGrid}>
             {result.techniques.map((technique, index) => (
@@ -183,10 +180,7 @@ export default function ResultScreen() {
       {/* Detailed Explanation */}
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
-          <View style={styles.sectionIcon}>
-            <Ionicons name="search-outline" size={15} color={Colors.text.inverse} />
-          </View>
-          <Text style={styles.sectionTitle}>Detailed Analysis</Text>
+          <Text style={styles.sectionTitle}>Why</Text>
         </View>
         <View style={styles.explanationCard}>
           <Text style={styles.explanationText}>{result.explanation}</Text>
@@ -196,10 +190,7 @@ export default function ResultScreen() {
       {/* Recommendations */}
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
-          <View style={styles.sectionIcon}>
-            <Ionicons name="checkmark-circle" size={15} color={Colors.text.inverse} />
-          </View>
-          <Text style={styles.sectionTitle}>Recommendations</Text>
+          <Text style={styles.sectionTitle}>What to do</Text>
         </View>
         <View style={styles.recsCard}>
           {result.recommendations.map((rec, index) => (
@@ -235,16 +226,14 @@ export default function ResultScreen() {
           onPress={handleShare}
           activeOpacity={0.7}
         >
-          <Ionicons name="share-outline" size={18} color={Colors.text.primary} />
-          <Text style={styles.shareText}>Share Report</Text>
+          <Text style={styles.shareText}>Share report</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.analyzeButton}
           onPress={handleAnalyzeAnother}
           activeOpacity={0.8}
         >
-          <Ionicons name="scan" size={18} color={Colors.text.inverse} />
-          <Text style={styles.analyzeText}>Analyze Another</Text>
+          <Text style={styles.analyzeText}>Check something else</Text>
         </TouchableOpacity>
       </View>
     </ScrollView>
@@ -302,8 +291,8 @@ const styles = StyleSheet.create({
   },
   // Threat Banner
   threatBanner: {
-    borderRadius: BorderRadius.xl,
-    padding: Spacing.lg,
+    borderRadius: BorderRadius.lg,
+    padding: Spacing.md + 4,
     marginBottom: Spacing.md,
   },
   threatBannerTop: {
@@ -316,7 +305,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
   },
   confidenceScore: {
-    fontSize: FontSize.hero + 4,
+    fontSize: FontSize.hero,
     fontWeight: '800',
   },
   confidenceLabel: {
@@ -394,6 +383,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.bg.card,
     borderRadius: BorderRadius.lg,
     padding: Spacing.md,
+    ...Shadow.card,
   },
   techniqueHeader: {
     flexDirection: 'row',
@@ -421,6 +411,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.bg.card,
     borderRadius: BorderRadius.lg,
     padding: Spacing.md,
+    ...Shadow.card,
   },
   explanationText: {
     fontSize: FontSize.md - 1,
@@ -429,7 +420,8 @@ const styles = StyleSheet.create({
   },
   // Recommendations
   recsCard: {
-    backgroundColor: Colors.pastel.mint,
+    backgroundColor: Colors.bg.card,
+    ...Shadow.card,
     borderRadius: BorderRadius.lg,
     padding: Spacing.md,
     gap: Spacing.md,
@@ -442,7 +434,7 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: BorderRadius.full,
-    backgroundColor: Colors.bg.card,
+    backgroundColor: Colors.bg.elevated,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 1,
@@ -476,12 +468,13 @@ const styles = StyleSheet.create({
     gap: Spacing.sm + 2,
   },
   shareButton: {
+    ...Shadow.card,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: Colors.bg.card,
-    borderRadius: BorderRadius.full,
-    paddingVertical: Spacing.md - 1,
+    borderRadius: BorderRadius.md,
+    paddingVertical: 14,
     gap: Spacing.sm,
   },
   shareText: {
@@ -494,8 +487,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: Colors.accent.primary,
-    borderRadius: BorderRadius.full,
-    paddingVertical: Spacing.md - 1,
+    borderRadius: BorderRadius.md,
+    paddingVertical: 14,
     gap: Spacing.sm,
   },
   analyzeText: {

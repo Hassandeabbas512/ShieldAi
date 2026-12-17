@@ -52,36 +52,30 @@ export default function AnalyticsScreen() {
     <SafeAreaView style={styles.safe}>
       <ScrollView style={styles.container} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Text style={styles.title}>Analytics</Text>
-        <Text style={styles.subtitle}>Threat trends across your scanned communications</Text>
+        <Text style={styles.subtitle}>A summary of everything you have checked</Text>
 
         <View style={styles.statsRow}>
           <StatCard
-            title="Total Scans"
+            title="Total checks"
             value={dashboardStats?.totalAnalyses ?? totalScans}
-            icon="📊"
-            color={Colors.accent.primary}
-            bgColor={Colors.pastel.lavender}
+            color={Colors.text.primary}
           />
           <View style={{ width: Spacing.sm }} />
           <StatCard
-            title="High Risk"
+            title="High risk"
             value={dashboardStats?.highRisk ?? threatCounts.high ?? 0}
-            icon="⚠️"
             color={Colors.danger}
-            bgColor={Colors.dangerMuted}
           />
           <View style={{ width: Spacing.sm }} />
           <StatCard
-            title="Safe Rate"
+            title="Safe rate"
             value={`${dashboardStats?.safePercentage ?? 0}%`}
-            icon="✅"
             color={Colors.success}
-            bgColor={Colors.successMuted}
           />
         </View>
 
         {/* Threat level distribution */}
-        <Text style={styles.sectionTitle}>Threat Level Distribution</Text>
+        <Text style={styles.sectionTitle}>Risk levels</Text>
         <View style={styles.card}>
           {Object.entries(threatCounts).map(([level, count]) => {
             const meta = THREAT_LABELS[level] ?? THREAT_LABELS.low;
@@ -99,7 +93,7 @@ export default function AnalyticsScreen() {
         </View>
 
         {/* Channel mix */}
-        <Text style={styles.sectionTitle}>Channel Mix</Text>
+        <Text style={styles.sectionTitle}>Checks by type</Text>
         <View style={styles.card}>
           {channelCounts.length === 0 && (
             <Text style={styles.emptyText}>No scans recorded yet.</Text>
@@ -113,15 +107,17 @@ export default function AnalyticsScreen() {
         </View>
 
         {/* Recent activity summary */}
-        <Text style={styles.sectionTitle}>Recent Activity</Text>
+        <Text style={styles.sectionTitle}>Recent checks</Text>
         <View style={styles.card}>
           {(recentActivity ?? []).slice(0, 5).map((item, i) => (
             <View key={item?.id ?? i} style={styles.activityRow}>
-              <Text style={styles.activityDot}>•</Text>
+              <View style={styles.activityDot} />
               <Text style={styles.activityText} numberOfLines={1}>
                 {item?.summary ?? 'Scan'}
               </Text>
-              <Text style={styles.activityDate}>{item?.date ?? ''}</Text>
+              <Text style={styles.activityDate}>
+                {item?.date ? new Date(item.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''}
+              </Text>
             </View>
           ))}
         </View>
@@ -134,7 +130,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: Colors.bg.primary },
   container: { flex: 1 },
   content: { padding: Spacing.md + 4, paddingBottom: Spacing.xl },
-  title: { fontSize: FontSize.xxl, fontWeight: '800', color: Colors.text.primary, marginTop: Spacing.sm },
+  title: { fontSize: FontSize.xl, fontWeight: '700', color: Colors.text.primary, marginTop: Spacing.sm },
   subtitle: { fontSize: FontSize.sm, color: Colors.text.secondary, marginTop: 2, marginBottom: Spacing.lg },
   statsRow: { flexDirection: 'row', marginBottom: Spacing.lg },
   sectionTitle: { fontSize: FontSize.md, fontWeight: '700', color: Colors.text.primary, marginBottom: Spacing.sm + 2 },
@@ -154,7 +150,7 @@ const styles = StyleSheet.create({
   chipLabel: { fontSize: FontSize.md, color: Colors.text.primary, fontWeight: '600' },
   chipValue: { fontSize: FontSize.xs, color: Colors.text.secondary, fontWeight: '600', backgroundColor: Colors.bg.elevated, paddingHorizontal: Spacing.sm + 2, paddingVertical: 4, borderRadius: BorderRadius.full, overflow: 'hidden' },
   activityRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.sm + 2 },
-  activityDot: { color: Colors.accent.secondary, fontSize: 18 },
+  activityDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: Colors.text.muted },
   activityText: { flex: 1, fontSize: FontSize.sm, color: Colors.text.primary },
   activityDate: { fontSize: FontSize.xs, color: Colors.text.muted },
   emptyText: { fontSize: FontSize.sm, color: Colors.text.muted, textAlign: 'center', paddingVertical: Spacing.md },

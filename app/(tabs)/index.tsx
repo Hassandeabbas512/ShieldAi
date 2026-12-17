@@ -16,14 +16,14 @@ import { dashboardStats, recentActivity } from '../../src/mocks/dashboardStats';
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
 /**
- * Quick actions open the Scanner with the matching input tab selected.
+ * Each option opens the Scanner with the matching input tab selected.
  * `tab` uses the Scanner's existing keys: text | screenshot | audio | url.
  */
-const quickActions: { tab: string; title: string; icon: IconName; bg: string; dark?: boolean }[] = [
-  { tab: 'text', title: 'Scan a text\nmessage', icon: 'chatbubble-ellipses-outline', bg: Colors.pastel.lavenderDeep },
-  { tab: 'url', title: 'Check a\nsuspicious link', icon: 'link-outline', bg: Colors.pastel.peach },
-  { tab: 'screenshot', title: 'Upload a\nscreenshot', icon: 'image-outline', bg: Colors.pastel.yellow },
-  { tab: 'audio', title: 'Check a call\nrecording', icon: 'call-outline', bg: Colors.pastel.mint },
+const checkOptions: { tab: string; title: string; sub: string; icon: IconName }[] = [
+  { tab: 'text', title: 'Message', sub: 'SMS, email or chat text', icon: 'chatbubble-ellipses-outline' },
+  { tab: 'url', title: 'Link', sub: 'A website address', icon: 'link-outline' },
+  { tab: 'screenshot', title: 'Screenshot', sub: 'An image of a message', icon: 'image-outline' },
+  { tab: 'audio', title: 'Call recording', sub: 'Record a call or voice note', icon: 'call-outline' },
 ];
 
 export default function HomeScreen() {
@@ -46,17 +46,14 @@ export default function HomeScreen() {
       >
         {/* Header */}
         <View style={styles.header}>
-          <View style={styles.headerLeft}>
-            <View style={styles.avatar}>
-              <Ionicons name="shield-checkmark" size={20} color={Colors.text.inverse} />
+          <View style={styles.brand}>
+            <View style={styles.brandMark}>
+              <Ionicons name="shield-checkmark" size={16} color={Colors.text.inverse} />
             </View>
-            <View>
-              <Text style={styles.greeting}>Welcome back</Text>
-              <Text style={styles.name}>Analyst</Text>
-            </View>
+            <Text style={styles.brandName}>ShieldAI</Text>
           </View>
           <TouchableOpacity
-            style={styles.roundBtn}
+            style={styles.iconBtn}
             onPress={() => router.push('/settings')}
             accessibilityLabel="Settings"
           >
@@ -64,69 +61,64 @@ export default function HomeScreen() {
           </TouchableOpacity>
         </View>
 
-        {/* Search-style entry to the scanner */}
-        <TouchableOpacity style={styles.searchBar} activeOpacity={0.8} onPress={() => openScanner()}>
-          <Ionicons name="search-outline" size={17} color={Colors.text.muted} />
-          <Text style={styles.searchText}>Paste a message, link or screenshot…</Text>
-          <Ionicons name="arrow-up-outline" size={17} color={Colors.text.primary} style={styles.searchArrow} />
-        </TouchableOpacity>
+        {/* Main action */}
+        <View style={styles.mainCard}>
+          <Text style={styles.mainTitle}>Check something suspicious</Text>
+          <Text style={styles.mainSub}>
+            Paste a message or link, or upload a screenshot or call recording. ShieldAI will tell
+            you if it looks like a scam.
+          </Text>
+          <TouchableOpacity style={styles.mainBtn} activeOpacity={0.85} onPress={() => openScanner()}>
+            <Text style={styles.mainBtnText}>Start a check</Text>
+          </TouchableOpacity>
+        </View>
 
-        {/* Protection summary (same stats as before) */}
-        <View style={styles.protectCard}>
-          <Text style={styles.protectTitle}>You're staying protected</Text>
-          <Text style={styles.protectSub}>ShieldAI scanner is ready</Text>
-          <View style={styles.statPills}>
-            <View style={styles.statPill}>
-              <Ionicons name="analytics-outline" size={13} color={Colors.text.secondary} />
-              <Text style={styles.statPillText}>{dashboardStats.totalAnalyses} scans</Text>
-            </View>
-            <View style={styles.statPill}>
-              <Ionicons name="warning-outline" size={13} color={Colors.danger} />
-              <Text style={styles.statPillText}>{dashboardStats.highRisk} high risk</Text>
-            </View>
-            <View style={styles.statPill}>
-              <Ionicons name="checkmark-circle" size={13} color={Colors.success} />
-              <Text style={styles.statPillText}>{dashboardStats.safePercentage}% safe</Text>
-            </View>
+        {/* Summary (same stats as before) */}
+        <View style={styles.statsRow}>
+          <View style={styles.stat}>
+            <Text style={styles.statValue}>{dashboardStats.totalAnalyses}</Text>
+            <Text style={styles.statLabel}>Checks</Text>
+          </View>
+          <View style={styles.statDivider} />
+          <View style={styles.stat}>
+            <Text style={[styles.statValue, { color: Colors.danger }]}>{dashboardStats.highRisk}</Text>
+            <Text style={styles.statLabel}>High risk</Text>
+          </View>
+          <View style={styles.statDivider} />
+          <View style={styles.stat}>
+            <Text style={[styles.statValue, { color: Colors.success }]}>{dashboardStats.safePercentage}%</Text>
+            <Text style={styles.statLabel}>Safe</Text>
           </View>
         </View>
 
-        {/* Quick Actions */}
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Quick Actions</Text>
-          <TouchableOpacity onPress={() => openScanner()}>
-            <Text style={styles.seeAll}>See all</Text>
-          </TouchableOpacity>
-        </View>
-        <View style={styles.actionsGrid}>
-          {quickActions.map((a) => (
-            <TouchableOpacity
-              key={a.tab}
-              style={[styles.actionTile, { backgroundColor: a.bg }]}
-              activeOpacity={0.85}
-              onPress={() => openScanner(a.tab)}
-            >
-              <Text style={styles.actionTitle}>{a.title}</Text>
-              <View style={styles.actionBottom}>
-                <View style={styles.actionIcon}>
-                  <Ionicons name={a.icon} size={22} color={Colors.text.primary} />
+        {/* What to check */}
+        <Text style={styles.sectionTitle}>What do you want to check?</Text>
+        <View style={styles.listCard}>
+          {checkOptions.map((o, i) => (
+            <View key={o.tab}>
+              {i > 0 && <View style={styles.divider} />}
+              <TouchableOpacity style={styles.optionRow} activeOpacity={0.7} onPress={() => openScanner(o.tab)}>
+                <View style={styles.optionIcon}>
+                  <Ionicons name={o.icon} size={18} color={Colors.text.primary} />
                 </View>
-                <View style={styles.actionArrow}>
-                  <Ionicons name="arrow-forward" size={15} color={Colors.text.primary} style={styles.arrowTilt} />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.optionTitle}>{o.title}</Text>
+                  <Text style={styles.optionSub}>{o.sub}</Text>
                 </View>
-              </View>
-            </TouchableOpacity>
+                <Ionicons name="chevron-forward" size={18} color={Colors.text.muted} />
+              </TouchableOpacity>
+            </View>
           ))}
         </View>
 
         {/* Recent Activity */}
-        <View style={styles.activityCard}>
-          <View style={styles.sectionHeaderInCard}>
-            <Text style={styles.sectionTitle}>Recent Activity</Text>
-            <TouchableOpacity onPress={() => router.push('/(tabs)/history')}>
-              <Text style={styles.seeAll}>See all</Text>
-            </TouchableOpacity>
-          </View>
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitleInline}>Recent checks</Text>
+          <TouchableOpacity onPress={() => router.push('/(tabs)/history')}>
+            <Text style={styles.seeAll}>See all</Text>
+          </TouchableOpacity>
+        </View>
+        <View style={styles.listCard}>
           {recentActivity.map((item, i) => (
             <View key={item.id}>
               {i > 0 && <View style={styles.divider} />}
@@ -148,16 +140,11 @@ export default function HomeScreen() {
 
         {/* Security Tip */}
         <View style={styles.tipCard}>
-          <View style={styles.tipIcon}>
-            <Ionicons name="bulb-outline" size={18} color={Colors.accent.secondary} />
-          </View>
-          <View style={styles.tipContent}>
-            <Text style={styles.tipTitle}>Security tip</Text>
-            <Text style={styles.tipText}>
-              Always verify the sender's email address before clicking any links.
-              Legitimate organizations never ask for passwords via email.
-            </Text>
-          </View>
+          <Text style={styles.tipTitle}>Tip</Text>
+          <Text style={styles.tipText}>
+            Check the sender's address before you click a link. Banks and other real
+            organisations never ask for your password, PIN or OTP by message or phone.
+          </Text>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -173,7 +160,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
-    padding: Spacing.md + 4,
+    padding: Spacing.md,
     paddingBottom: Spacing.xl,
   },
   header: {
@@ -183,165 +170,142 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.md,
     marginTop: Spacing.xs,
   },
-  headerLeft: {
+  brand: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.sm + 4,
+    gap: Spacing.sm,
   },
-  avatar: {
-    width: 44,
-    height: 44,
-    borderRadius: BorderRadius.full,
+  brandMark: {
+    width: 30,
+    height: 30,
+    borderRadius: 8,
     backgroundColor: Colors.accent.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  greeting: {
-    fontSize: FontSize.xs,
-    color: Colors.text.muted,
-  },
-  name: {
+  brandName: {
     fontSize: FontSize.lg,
     fontWeight: '700',
     color: Colors.text.primary,
   },
-  roundBtn: {
-    width: 44,
-    height: 44,
+  iconBtn: {
+    width: 40,
+    height: 40,
     borderRadius: BorderRadius.full,
-    backgroundColor: Colors.bg.card,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  searchBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  mainCard: {
     backgroundColor: Colors.bg.card,
-    borderRadius: BorderRadius.full,
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.sm + 6,
-    gap: Spacing.sm,
-    marginBottom: Spacing.md,
-  },
-  searchText: {
-    flex: 1,
-    fontSize: FontSize.sm,
-    color: Colors.text.muted,
-  },
-  searchArrow: {
-    transform: [{ rotate: '45deg' }],
-  },
-  protectCard: {
-    backgroundColor: Colors.pastel.peach,
     borderRadius: BorderRadius.lg,
     padding: Spacing.md + 2,
-    marginBottom: Spacing.lg,
+    marginBottom: Spacing.md,
+    ...Shadow.card,
   },
-  protectTitle: {
+  mainTitle: {
     fontSize: FontSize.lg,
     fontWeight: '700',
     color: Colors.text.primary,
   },
-  protectSub: {
-    fontSize: FontSize.xs,
+  mainSub: {
+    fontSize: FontSize.sm,
     color: Colors.text.secondary,
-    marginTop: 2,
+    lineHeight: 19,
+    marginTop: 6,
     marginBottom: Spacing.md,
   },
-  statPills: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Spacing.sm,
+  mainBtn: {
+    backgroundColor: Colors.accent.primary,
+    borderRadius: BorderRadius.md,
+    paddingVertical: 13,
+    alignItems: 'center',
   },
-  statPill: {
+  mainBtnText: {
+    color: Colors.text.inverse,
+    fontSize: FontSize.md,
+    fontWeight: '600',
+  },
+  statsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    backgroundColor: 'rgba(255, 255, 255, 0.7)',
-    borderRadius: BorderRadius.full,
-    paddingHorizontal: Spacing.sm + 2,
-    paddingVertical: 6,
+    backgroundColor: Colors.bg.card,
+    borderRadius: BorderRadius.lg,
+    paddingVertical: Spacing.md - 2,
+    marginBottom: Spacing.lg,
+    ...Shadow.card,
   },
-  statPillText: {
-    fontSize: FontSize.xs,
-    fontWeight: '600',
+  stat: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  statValue: {
+    fontSize: FontSize.xl,
+    fontWeight: '700',
     color: Colors.text.primary,
   },
-  sectionHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: Spacing.sm + 4,
+  statLabel: {
+    fontSize: FontSize.xs,
+    color: Colors.text.muted,
+    marginTop: 2,
   },
-  sectionHeaderInCard: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: Spacing.sm + 4,
-    paddingTop: Spacing.sm,
-    paddingBottom: Spacing.xs,
+  statDivider: {
+    width: 1,
+    height: 28,
+    backgroundColor: Colors.border,
   },
   sectionTitle: {
     fontSize: FontSize.md,
     fontWeight: '700',
     color: Colors.text.primary,
+    marginBottom: Spacing.sm,
   },
-  seeAll: {
-    fontSize: FontSize.xs,
-    color: Colors.text.muted,
-    fontWeight: '600',
-  },
-  actionsGrid: {
+  sectionHeader: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     justifyContent: 'space-between',
-    rowGap: Spacing.sm + 4,
-    marginBottom: Spacing.lg,
+    alignItems: 'center',
+    marginBottom: Spacing.sm,
   },
-  actionTile: {
-    width: '48.3%',
-    borderRadius: BorderRadius.lg,
-    padding: Spacing.md - 2,
-    minHeight: 128,
-    justifyContent: 'space-between',
-  },
-  actionTitle: {
-    fontSize: FontSize.sm,
+  sectionTitleInline: {
+    fontSize: FontSize.md,
     fontWeight: '700',
     color: Colors.text.primary,
-    lineHeight: 18,
   },
-  actionBottom: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    justifyContent: 'space-between',
-    marginTop: Spacing.md,
+  seeAll: {
+    fontSize: FontSize.sm,
+    color: Colors.accent.secondary,
+    fontWeight: '600',
   },
-  actionIcon: {
-    width: 42,
-    height: 42,
-    borderRadius: 14,
-    backgroundColor: 'rgba(255, 255, 255, 0.55)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  actionArrow: {
-    width: 32,
-    height: 32,
-    borderRadius: BorderRadius.full,
-    backgroundColor: 'rgba(255, 255, 255, 0.85)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  arrowTilt: {
-    transform: [{ rotate: '-45deg' }],
-  },
-  activityCard: {
+  listCard: {
     backgroundColor: Colors.bg.card,
     borderRadius: BorderRadius.lg,
     padding: Spacing.xs,
-    marginBottom: Spacing.md,
+    marginBottom: Spacing.lg,
     ...Shadow.card,
+  },
+  optionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm + 4,
+    paddingVertical: Spacing.sm + 4,
+    paddingHorizontal: Spacing.sm + 4,
+  },
+  optionIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    backgroundColor: Colors.bg.elevated,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  optionTitle: {
+    fontSize: FontSize.md,
+    fontWeight: '600',
+    color: Colors.text.primary,
+  },
+  optionSub: {
+    fontSize: FontSize.xs,
+    color: Colors.text.muted,
+    marginTop: 1,
   },
   divider: {
     height: 1,
@@ -349,22 +313,12 @@ const styles = StyleSheet.create({
     marginHorizontal: Spacing.sm + 4,
   },
   tipCard: {
-    flexDirection: 'row',
-    backgroundColor: Colors.pastel.lavender,
+    backgroundColor: Colors.bg.card,
     borderRadius: BorderRadius.lg,
     padding: Spacing.md,
-    gap: Spacing.sm + 4,
-  },
-  tipIcon: {
-    width: 34,
-    height: 34,
-    borderRadius: BorderRadius.full,
-    backgroundColor: 'rgba(255, 255, 255, 0.7)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  tipContent: {
-    flex: 1,
+    borderLeftWidth: 3,
+    borderLeftColor: Colors.accent.secondary,
+    ...Shadow.card,
   },
   tipTitle: {
     fontSize: FontSize.sm,

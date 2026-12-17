@@ -15,10 +15,10 @@ interface HistoryItemProps {
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
 const inputTypeIcons: Record<string, { icon: IconName; bg: string }> = {
-  text: { icon: 'chatbubble-ellipses-outline', bg: Colors.pastel.lavender },
-  screenshot: { icon: 'image-outline', bg: Colors.pastel.mint },
-  audio: { icon: 'call-outline', bg: Colors.pastel.yellow },
-  url: { icon: 'link-outline', bg: Colors.pastel.peach },
+  text: { icon: 'chatbubble-ellipses-outline', bg: Colors.bg.elevated },
+  screenshot: { icon: 'image-outline', bg: Colors.bg.elevated },
+  audio: { icon: 'call-outline', bg: Colors.bg.elevated },
+  url: { icon: 'link-outline', bg: Colors.bg.elevated },
 };
 
 const formatDate = (dateStr: string): string => {
@@ -79,9 +79,9 @@ const styles = StyleSheet.create({
     gap: Spacing.sm + 4,
   },
   iconContainer: {
-    width: 40,
-    height: 40,
-    borderRadius: BorderRadius.full,
+    width: 38,
+    height: 38,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },

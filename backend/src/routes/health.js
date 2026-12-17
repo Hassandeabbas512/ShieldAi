@@ -19,6 +19,7 @@
 const { Router } = require('express');
 const { BedrockRuntimeClient, InvokeModelCommand } = require('@aws-sdk/client-bedrock-runtime');
 const env = require('../config/env');
+const mlService = require('../services/mlService');
 
 const router = Router();
 
@@ -89,6 +90,9 @@ router.get('/', async (_req, res, next) => {
     const response = {
       status: 'ok',
       uptime: process.uptime(),
+      // true when SHIELDAI_URL is set, i.e. results come from the ShieldAI model
+      modelConfigured: mlService.isConfigured(),
+      mockMode: env.BEDROCK_MOCK === 'true',
     };
 
     if (env.BEDROCK_MOCK !== 'true') {
