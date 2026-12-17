@@ -8,7 +8,8 @@ import {
   Alert,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { Colors, Spacing, FontSize, BorderRadius } from '../src/theme/colors';
+import { Ionicons } from '@expo/vector-icons';
+import { Colors, Spacing, FontSize, BorderRadius, Shadow } from '../src/theme/colors';
 import {
   analyzeText,
   analyzeUrl,
@@ -268,14 +269,9 @@ export default function ScanningScreen() {
             },
           ]}
         >
-          <Animated.Text
-            style={[
-              styles.shieldIcon,
-              { transform: [{ rotate: rotation }] },
-            ]}
-          >
-            🛡️
-          </Animated.Text>
+          <Animated.View style={{ transform: [{ rotate: rotation }] }}>
+            <Ionicons name="scan" size={34} color={Colors.text.inverse} />
+          </Animated.View>
         </Animated.View>
       </View>
 
@@ -286,7 +282,7 @@ export default function ScanningScreen() {
       </Text>
 
       {/* Scan Steps */}
-      <View style={styles.stepsContainer}>
+      <View style={[styles.stepsContainer, styles.stepsCard]}>
         {scanSteps.map((step, index) => (
           <View
             key={index}
@@ -296,9 +292,19 @@ export default function ScanningScreen() {
               index < currentStep && styles.stepCompleted,
             ]}
           >
-            <Text style={styles.stepIcon}>
-              {index < currentStep ? '✅' : index === currentStep ? step.icon : '⬜'}
-            </Text>
+            <View
+              style={[
+                styles.stepIcon,
+                index < currentStep && styles.stepIconDone,
+                index === currentStep && styles.stepIconCurrent,
+              ]}
+            >
+              {index < currentStep ? (
+                <Ionicons name="checkmark" size={13} color={Colors.text.inverse} />
+              ) : index === currentStep ? (
+                <View style={styles.stepIconDot} />
+              ) : null}
+            </View>
             <Text
               style={[
                 styles.stepText,
@@ -330,7 +336,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.bg.primary,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: Spacing.xl,
+    paddingHorizontal: Spacing.lg,
   },
   radarContainer: {
     width: 160,
@@ -342,8 +348,9 @@ const styles = StyleSheet.create({
   ring: {
     position: 'absolute',
     borderRadius: BorderRadius.full,
-    borderWidth: 1.5,
-    borderColor: Colors.accent.primary,
+    borderWidth: 2,
+    borderColor: Colors.accent.secondary,
+    backgroundColor: 'rgba(185, 190, 248, 0.18)',
   },
   ring1: {
     width: 100,
@@ -358,21 +365,16 @@ const styles = StyleSheet.create({
     height: 160,
   },
   shieldContainer: {
-    width: 70,
-    height: 70,
-    borderRadius: BorderRadius.full,
-    backgroundColor: Colors.accent.primaryMuted,
+    width: 76,
+    height: 76,
+    borderRadius: 26,
+    backgroundColor: Colors.accent.primary,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: Colors.accent.primary,
-  },
-  shieldIcon: {
-    fontSize: 36,
   },
   title: {
     fontSize: FontSize.xxl,
-    fontWeight: '700',
+    fontWeight: '800',
     color: Colors.text.primary,
     marginBottom: Spacing.sm,
     textAlign: 'center',
@@ -381,37 +383,63 @@ const styles = StyleSheet.create({
     fontSize: FontSize.sm,
     color: Colors.text.secondary,
     textAlign: 'center',
-    marginBottom: Spacing.xl,
+    marginBottom: Spacing.lg,
   },
   stepsContainer: {
     width: '100%',
-    gap: Spacing.sm,
-    marginBottom: Spacing.xl,
+    gap: 2,
+    marginBottom: Spacing.lg,
+  },
+  stepsCard: {
+    backgroundColor: Colors.bg.card,
+    borderRadius: BorderRadius.lg,
+    padding: Spacing.sm,
+    maxWidth: 480,
+    ...Shadow.card,
   },
   step: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.sm + 4,
-    paddingVertical: 6,
-    paddingHorizontal: Spacing.md,
-    borderRadius: BorderRadius.sm,
+    paddingVertical: 9,
+    paddingHorizontal: Spacing.sm + 4,
+    borderRadius: BorderRadius.md,
   },
   stepActive: {
-    backgroundColor: Colors.bg.card,
+    backgroundColor: Colors.pastel.lavender,
   },
   stepCompleted: {
     backgroundColor: 'transparent',
   },
   stepIcon: {
-    fontSize: 16,
+    width: 22,
+    height: 22,
+    borderRadius: BorderRadius.full,
+    borderWidth: 1.5,
+    borderColor: Colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stepIconDone: {
+    backgroundColor: Colors.success,
+    borderColor: Colors.success,
+  },
+  stepIconCurrent: {
+    borderColor: Colors.accent.primary,
+  },
+  stepIconDot: {
+    width: 8,
+    height: 8,
+    borderRadius: BorderRadius.full,
+    backgroundColor: Colors.accent.primary,
   },
   stepText: {
     fontSize: FontSize.sm,
     color: Colors.text.muted,
   },
   stepTextActive: {
-    color: Colors.accent.primary,
-    fontWeight: '600',
+    color: Colors.text.primary,
+    fontWeight: '700',
   },
   stepTextCompleted: {
     color: Colors.text.secondary,
@@ -419,11 +447,12 @@ const styles = StyleSheet.create({
   },
   progressContainer: {
     width: '100%',
-    paddingHorizontal: Spacing.md,
+    maxWidth: 480,
+    paddingHorizontal: Spacing.sm,
   },
   progressTrack: {
-    height: 4,
-    backgroundColor: Colors.bg.elevated,
+    height: 6,
+    backgroundColor: Colors.bg.card,
     borderRadius: BorderRadius.full,
     overflow: 'hidden',
   },

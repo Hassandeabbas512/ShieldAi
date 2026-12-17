@@ -8,7 +8,7 @@
 
 import React, { useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView, SafeAreaView } from 'react-native';
-import { Colors, Spacing, FontSize, BorderRadius } from '../../src/theme/colors';
+import { Colors, Spacing, FontSize, BorderRadius, Shadow } from '../../src/theme/colors';
 import { StatCard } from '../../src/components/StatCard';
 import { dashboardStats, recentActivity } from '../../src/mocks/dashboardStats';
 import { historyData } from '../../src/mocks/historyData';
@@ -60,7 +60,7 @@ export default function AnalyticsScreen() {
             value={dashboardStats?.totalAnalyses ?? totalScans}
             icon="📊"
             color={Colors.accent.primary}
-            bgColor={Colors.accent.primaryMuted}
+            bgColor={Colors.pastel.lavender}
           />
           <View style={{ width: Spacing.sm }} />
           <StatCard
@@ -133,29 +133,28 @@ export default function AnalyticsScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: Colors.bg.primary },
   container: { flex: 1 },
-  content: { padding: Spacing.lg, paddingBottom: Spacing.xxl },
-  title: { fontSize: FontSize.hero, fontWeight: '800', color: Colors.text.primary },
+  content: { padding: Spacing.md + 4, paddingBottom: Spacing.xl },
+  title: { fontSize: FontSize.xxl, fontWeight: '800', color: Colors.text.primary, marginTop: Spacing.sm },
   subtitle: { fontSize: FontSize.sm, color: Colors.text.secondary, marginTop: 2, marginBottom: Spacing.lg },
   statsRow: { flexDirection: 'row', marginBottom: Spacing.lg },
-  sectionTitle: { fontSize: FontSize.lg, fontWeight: '700', color: Colors.text.primary, marginBottom: Spacing.sm },
+  sectionTitle: { fontSize: FontSize.md, fontWeight: '700', color: Colors.text.primary, marginBottom: Spacing.sm + 2 },
   card: {
     backgroundColor: Colors.bg.card,
-    borderRadius: BorderRadius.md,
+    borderRadius: BorderRadius.lg,
     padding: Spacing.md,
-    borderWidth: 1,
-    borderColor: Colors.border,
     marginBottom: Spacing.lg,
+    ...Shadow.card,
   },
   barRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.sm },
-  barLabel: { width: 84, fontSize: FontSize.sm, fontWeight: '600' },
-  barTrack: { flex: 1, height: 8, borderRadius: BorderRadius.full, backgroundColor: Colors.bg.elevated, overflow: 'hidden' },
+  barLabel: { width: 84, fontSize: FontSize.sm, fontWeight: '700' },
+  barTrack: { flex: 1, height: 10, borderRadius: BorderRadius.full, backgroundColor: Colors.bg.elevated, overflow: 'hidden' },
   barFill: { height: '100%', borderRadius: BorderRadius.full },
   barValue: { width: 32, textAlign: 'right', fontSize: FontSize.sm, fontWeight: '700', color: Colors.text.primary },
-  chipRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: Spacing.sm + 2, borderBottomWidth: 1, borderBottomColor: Colors.border },
-  chipLabel: { fontSize: FontSize.md, color: Colors.text.primary, fontWeight: '500' },
-  chipValue: { fontSize: FontSize.sm, color: Colors.text.muted },
+  chipRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: Spacing.sm + 4, borderBottomWidth: 1, borderBottomColor: Colors.border },
+  chipLabel: { fontSize: FontSize.md, color: Colors.text.primary, fontWeight: '600' },
+  chipValue: { fontSize: FontSize.xs, color: Colors.text.secondary, fontWeight: '600', backgroundColor: Colors.bg.elevated, paddingHorizontal: Spacing.sm + 2, paddingVertical: 4, borderRadius: BorderRadius.full, overflow: 'hidden' },
   activityRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing.sm + 2 },
-  activityDot: { color: Colors.accent.primary, fontSize: 18 },
+  activityDot: { color: Colors.accent.secondary, fontSize: 18 },
   activityText: { flex: 1, fontSize: FontSize.sm, color: Colors.text.primary },
   activityDate: { fontSize: FontSize.xs, color: Colors.text.muted },
   emptyText: { fontSize: FontSize.sm, color: Colors.text.muted, textAlign: 'center', paddingVertical: Spacing.md },
