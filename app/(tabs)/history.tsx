@@ -16,8 +16,8 @@ type FilterKey = 'all' | 'high' | 'medium' | 'low';
 
 const filters: { key: FilterKey; label: string }[] = [
   { key: 'all', label: 'All' },
-  { key: 'high', label: 'High risk' },
-  { key: 'medium', label: 'Medium' },
+  { key: 'high', label: 'Scam' },
+  { key: 'medium', label: 'Suspicious' },
   { key: 'low', label: 'Safe' },
 ];
 
